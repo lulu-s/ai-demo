@@ -1,0 +1,2428 @@
+<!doctype html>
+<html lang="zh-CN" data-theme="light" data-palette="sage" data-layout="side"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>成本手记 · 做 T 复盘</title>
+<script>
+const layoutKey='stock-journal.layout.v2';
+const paletteKey='stock-journal.palette.v1';
+const paletteNames={sage:'松石绿',apricot:'暖杏橘',iris:'雾紫',graphite:'石墨黄'};
+const root=document.documentElement;
+try{
+  const layout=localStorage.getItem(layoutKey);
+  if(['split','quick','side'].includes(layout))root.dataset.layout=layout;
+  const saved=localStorage.getItem(paletteKey);
+  if(Object.hasOwn(paletteNames,saved))root.dataset.palette=saved;
+}catch{}
+const themeKey='stock-journal.appearance.v1';
+const costColorKey='stock-journal.cost-down-color.v1';
+root.dataset.costDown='red';
+try{
+  if(localStorage.getItem(costColorKey)==='green')root.dataset.costDown='green';
+  if(localStorage.getItem(themeKey)==='dark')document.documentElement.dataset.theme='dark';
+}catch{}
+</script>
+<style>
+
+:root{
+  color-scheme:light;
+  --sans:Inter,"Helvetica Neue","PingFang SC","Microsoft YaHei",sans-serif;
+  --nav:var(--panel);--control:var(--panel);--form-field:var(--panel);
+  --form-rule:var(--rule);--form-muted:var(--soft);--form-ink:var(--ink);
+  --save:var(--accent);--save-hover:var(--accent-hover);--on-accent:white;
+  --tooltip:var(--ink);--tooltip-ink:white;--focus:var(--accent);
+  --hover:var(--inset);--field-line:color-mix(in srgb,var(--ink) 9%,var(--rule));
+}
+[data-palette="sage"]{
+  --paper:#eef4f1;--panel:#fff;--form:#f9fcfa;--ink:#183832;--soft:#5a726b;
+  --rule:#d9e6e0;--inset:#eaf4ef;--accent:#136d58;--accent-hover:#0c5946;
+  --line-a:#157762;--line-b:#cc7544;--review:#447b9a;
+}
+[data-palette="apricot"]{
+  --paper:#f7f2eb;--panel:#fffdf9;--form:#fff5ea;--ink:#422e26;--soft:#796354;
+  --rule:#ecdfd2;--inset:#f8ede2;--accent:#b94a29;--accent-hover:#9a391e;
+  --line-a:#cf5534;--line-b:#328286;--review:#996338;
+}
+[data-palette="iris"]{
+  --paper:#f1f0f8;--panel:#fff;--form:#fbfaff;--ink:#2d2544;--soft:#69617d;
+  --rule:#e3dfef;--inset:#f1edfb;--accent:#694bb3;--accent-hover:#543b96;
+  --line-a:#7652c5;--line-b:#c35483;--review:#258283;
+}
+[data-palette="graphite"]{
+  --paper:#f3f3f0;--panel:#fff;--form:#fbfbf8;--ink:#222522;--soft:#62635d;
+  --rule:#e3e3dc;--inset:#f3f3ed;--accent:#262821;--accent-hover:#414339;
+  --line-a:#292d27;--line-b:#ba8000;--review:#537681;
+}
+[data-palette="graphite"][data-theme="light"] .mark{background:#f8dc54;color:#24251d}
+:root[data-theme="dark"]{
+  color-scheme:dark;
+  --paper:#101113;--panel:#1c1d20;--ink:#f4f5ed;--soft:#adb0a9;--rule:#353739;
+  --nav:#151618;--control:#292a2c;--hover:#383a3e;--inset:#242629;
+  --accent:#e7fa54;--on-accent:#181a12;--emphasis:#e7fa54;--accent-hover:#f0ff79;
+  --form:var(--panel);--form-field:var(--inset);
+  --save:#384334;--save-hover:#46553f;--save-ink:#d9edb8;
+  --tooltip:#edf3cb;--tooltip-ink:#191c14;--focus:#dced6a;
+}
+
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);font:14px/1.55 var(--sans)}
+main,header>div,.transfer-inner{width:min(1440px,100%);margin:auto;padding:0 clamp(16px,4.5vw,68px)}
+header{border-bottom:1px solid var(--rule);background:var(--nav)}
+header>div,.row,.tools,.legend,.chart-controls,.metric-row{display:flex;align-items:center;gap:10px}
+header>div,.row{justify-content:space-between}header>div{height:66px}
+.brand{display:flex;align-items:center;gap:10px;font-weight:680;font-size:17px}
+.mark{width:32px;height:32px;display:grid;place-items:center;border-radius:10px;background:var(--accent);color:var(--on-accent);font:italic 32px/1 Georgia}
+h1,h2,h3,p{margin:0}h1{font-size:clamp(31px,3.4vw,50px);line-height:1.15;letter-spacing:-.045em;font-weight:620}
+h2{font-size:21px;font-weight:650;letter-spacing:-.025em}
+.layout{display:grid;grid-template-columns:minmax(0,1.95fr) minmax(280px,1fr);gap:18px;align-items:start}.column,.form{min-width:0}
+.card,dialog{border-radius:22px;background:var(--panel);border:1px solid var(--rule);padding:clamp(18px,2.2vw,32px)}
+small{font-size:12px;color:var(--soft)}
+button,select,input,textarea{font:inherit;color:inherit}
+button,select{cursor:pointer}button,input,textarea,select{border:1px solid var(--rule);background:var(--control);border-radius:10px;padding:9px 12px}
+button,select{border-radius:999px}button:hover,select:hover{background:var(--hover)}button:disabled,select:disabled{opacity:.6}
+:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+.tools button,#settings{font-size:13px;white-space:nowrap}
+.chart-controls{flex-wrap:wrap;gap:7px;margin:18px 0 22px}.chart-controls select{font-size:12px;max-width:100%}
+#stocks{background:var(--inset);color:var(--ink)}
+.metric-row{align-items:baseline;flex-wrap:wrap}.metric{font-size:clamp(44px,5vw,70px);line-height:1.13;font-weight:480;letter-spacing:-.055em;font-variant-numeric:lining-nums tabular-nums}
+
+.legend{flex-wrap:wrap;font-size:11px;color:var(--soft)}.legend span:before{content:"";display:inline-block;vertical-align:middle;width:14px;height:2px;margin-right:5px;background:var(--accent)}.legend span+span:before{background:none;border-top:1px dashed var(--blue);height:0}
+.plot{height:clamp(190px,21vw,285px);position:relative;margin:18px 0 8px}.plot canvas{width:100%;height:100%;display:block;touch-action:pan-y;cursor:crosshair}.empty{position:absolute;inset:0;display:grid;place-content:center;text-align:center;color:var(--soft);pointer-events:none}
+.chart-tip{
+  position:absolute;pointer-events:none;z-index:1;border-radius:11px;
+  background:var(--tooltip);color:var(--tooltip-ink);box-shadow:0 3px 12px #10272518;
+  padding:10px 12px;font:12px/1.4 var(--sans);font-variant-numeric:tabular-nums;
+  width:max-content;overflow-wrap:anywhere;
+}
+#tip-date,.tip-price span{font-size:11px;opacity:.78}
+.tip-price{margin:3px 0 5px}
+#tip-cost{font-size:21px;line-height:1.15;letter-spacing:-.025em;font-weight:700}
+.tip-position{display:flex;flex-wrap:wrap;align-items:center;gap:4px 10px}
+#tip-qty{opacity:.88}
+#tip-change{
+  display:inline-flex;align-items:center;gap:5px;font-weight:600;
+  border-radius:6px;padding:2px 6px;background:color-mix(in srgb,var(--marker) 18%,transparent);
+  color:color-mix(in srgb,var(--marker) 36%,var(--tooltip-ink));
+}
+#tip-change::before{content:'';width:5px;height:5px;border-radius:50%;background:currentColor;flex:none}
+.readout{background:var(--inset);padding:12px 15px;border-radius:12px;white-space:pre-wrap;overflow-wrap:anywhere}
+
+.history{margin:18px 0 45px}.entry{padding:14px 0;border-bottom:1px solid var(--rule)}.entry:last-child{border-bottom:0}.entry strong{font-weight:550;font-variant-numeric:tabular-nums}.entry button{font-size:12px;padding:4px 10px}.entry p{white-space:pre-wrap;overflow-wrap:anywhere;margin-top:5px}
+.form{--soft:var(--form-muted);--rule:var(--form-rule);color:var(--form-ink);background:var(--form);border-color:var(--form)}
+.form :focus-visible{outline-color:#262b15}.stock-tools{margin-top:16px}.field{display:block;margin-top:14px;font-weight:600}.field small{font-weight:400}input,textarea,.stock-tools select{width:100%;min-width:0}
+input,textarea{display:block;margin-top:5px;font-weight:400;font-variant-numeric:tabular-nums}textarea{resize:vertical;min-height:94px}
+.form input,.form textarea,.form select,.form button:not(.primary){background:var(--form-field);color:var(--form-ink)}.form input::placeholder,.form textarea::placeholder{color:var(--form-muted)}.form select:disabled{opacity:.77}
+.pair{display:grid;grid-template-columns:1fr 1fr;gap:10px}.primary{width:100%;margin-top:17px;font-weight:650;background:var(--accent);color:var(--on-accent);border-color:transparent}.primary:hover{background:var(--accent-hover)}.form .primary{background:var(--save);color:var(--save-ink,white)}.form .primary:hover{background:var(--save-hover)}
+#hint,#stock-name{display:block;margin-top:4px}#status,#settings-status,#share-status{font-size:13px;margin-top:6px}#records:empty:after{content:"这个时段还没有记录";display:block;padding-top:16px;color:var(--soft)}
+dialog{color:var(--ink);width:min(460px,92vw);max-height:90vh}dialog::backdrop{background:#020303b0}dialog textarea{min-height:120px}.settings-actions{justify-content:flex-end;margin:14px 0}.settings-actions .primary{width:auto;margin:0}hr{border:0;border-top:1px solid var(--rule);margin:20px 0}dialog h3{margin-bottom:10px}[hidden]{display:none!important}
+@media(max-width:760px){.layout{display:flex;flex-direction:column}.column{display:contents}.card{width:100%;border-radius:17px}.chart{order:0}.form{order:1}.history{order:2;margin:0 0 30px}.chart>.row{flex-wrap:wrap}.chart-controls{margin:12px 0 16px}.legend{gap:7px}header>div{height:55px}}
+
+.layout{grid-template-columns:minmax(0,1.12fr) minmax(0,1fr);padding-bottom:40px}
+.chart{grid-column:1/-1;padding:0;overflow:hidden}
+.chart-head{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;border-bottom:1px solid var(--rule);padding:15px clamp(16px,2vw,30px)}
+.chart-head .chart-controls{margin:0}
+
+.graph{min-width:0;padding:clamp(18px,2.2vw,32px)}
+.summary{display:flex;flex-direction:column;border-right:1px solid var(--rule);background:#202123}
+
+.legend{justify-content:flex-end}.plot{margin-top:10px;height:clamp(175px,16vw,235px)}
+.readout{max-height:8em;overflow:auto}
+.history{margin:0}.form{scroll-margin:14px}
+#records .entry{
+  display:grid;grid-template-columns:minmax(0,1fr) auto auto;
+  align-items:center;gap:7px 16px;padding:16px 0;font-variant-numeric:tabular-nums;
+}
+.record-id,.record-cost{display:grid;gap:3px;overflow-wrap:anywhere}
+#records .entry:has(.record-code:not([hidden])){padding-block:12px}
+.record-id{gap:2px;min-width:0}
+.record-code{color:var(--soft);font-size:11px;font-weight:600;letter-spacing:.06em;line-height:1.3}
+.record-id strong{font-size:15px;font-weight:650;line-height:1.4}
+.record-id time{font-size:12px;color:var(--soft);display:flex;flex-wrap:wrap;gap:0 5px}
+.record-id time span{min-width:0;word-break:normal}
+.record-id time span:first-child{white-space:nowrap}
+.record-id time span+span::before{content:"·";margin-right:5px}
+@media(max-width:365px){
+  .record-id time span+span::before{content:none}
+}
+.record-cost{text-align:right}
+.record-cost b{font-weight:600}
+:root{--cost-red:#b83936;--cost-green:#116c55;--down:var(--cost-red);--up:var(--cost-green)}
+:root[data-theme="dark"]{--cost-red:#ff9c97;--cost-green:#8edbc2}
+:root[data-cost-down="green"]{--down:var(--cost-green);--up:var(--cost-red)}
+.record-cost .lower,#cost-delta .lower,.price-card .lower{color:var(--down)}
+.record-cost .higher,#cost-delta .higher,.price-card .higher{color:var(--up)}
+#cost-colors button{display:flex;flex:1;gap:8px;justify-content:center;white-space:nowrap;font-weight:600}
+#cost-colors .red{color:var(--cost-red)}
+#cost-colors .green{color:var(--cost-green)}
+#qty-delta .higher,.cal-share-diff.higher{color:#ae570e}
+#qty-delta .lower,.cal-share-diff.lower{color:#316cb0}
+[data-theme="dark"] #qty-delta .higher,[data-theme="dark"] .cal-share-diff.higher{color:#ffb375}
+[data-theme="dark"] #qty-delta .lower,[data-theme="dark"] .cal-share-diff.lower{color:#81baff}
+#stock-summary small :is(.higher,.lower){font-weight:600;font-variant-numeric:tabular-nums}
+#records .entry p{grid-column:1/-1;margin:0;font-size:13px;line-height:1.75}
+#records .entry p:empty{display:none}
+.form-head{flex-wrap:wrap}
+.form-head .stock-tools{margin:0;max-width:45%;min-width:0}
+.stock-tools select{font-size:13px;text-overflow:ellipsis;padding-block:7px}
+#hint:empty,#stock-name:empty,#status:empty{display:none}
+@media(max-width:500px){
+  #records .entry{column-gap:7px}
+  .record-cost small,.record-id time{font-size:11px}
+  .form-head .stock-tools{max-width:43%}
+}
+@media(max-width:760px){
+.layout{display:grid;grid-template-columns:minmax(0,1fr);gap:14px}
+.chart-head{align-items:flex-start}.chart-controls{max-width:100%}
+.summary{border:0;border-bottom:1px solid var(--rule);background:transparent;padding-bottom:12px}
+
+
+.graph{padding-top:12px}.plot{height:165px}
+.form{order:1}.history{order:2}.chart-head h2{font-size:19px}
+}
+
+.graph .plot{height:clamp(200px,20vw,285px)}
+@media(max-width:760px){.graph .plot{height:180px}}
+.legend .review-key:before{width:7px;height:7px;border:0;background:#9ddcfa;transform:rotate(45deg)}
+main{padding-top:22px}
+#prices{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px}
+.price-card{background:var(--control);border-radius:12px;text-align:left;display:grid;gap:2px;min-width:145px;padding:10px 14px}
+.price-card strong{font-size:13px}.price-card strong:before{content:"";display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:7px;background:var(--stock-color)}
+.price-card b{font-size:22px;letter-spacing:-.04em;font-weight:570;font-variant-numeric:tabular-nums}
+:focus-visible{outline-color:var(--focus)}
+@media(max-width:500px){header>div{padding:0 10px}.brand{gap:5px;font-size:15px}.tools{gap:4px}.tools button,#settings{font-size:12px;padding:6px 8px}.graph .plot{height:210px}.price-card{min-width:0;max-width:100%}}
+
+header>div{height:auto;min-height:66px;flex-wrap:wrap;padding-block:10px}
+header .tools{flex-wrap:wrap}
+/* One icon system for both themes. */
+.line-icon{
+  width:17px;height:17px;flex:none;fill:none;stroke:currentColor;
+  stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;pointer-events:none;
+}
+header .tools button,#views button,.form .primary,main h2{
+  display:inline-flex;align-items:center;justify-content:center;gap:7px;
+}
+header .tools button{gap:6px}
+header .line-icon{width:16px;height:16px}
+main h2 .line-icon{width:20px;height:20px;color:var(--accent)}
+[data-theme="dark"] main h2 .line-icon{color:#b4ca99}
+.form .primary .line-icon{stroke-width:2.3}
+@media(max-width:700px){
+  header .tools button{width:36px;height:36px}
+  header .tools button span{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+  header .line-icon{width:18px;height:18px}
+}
+#add-record{background:var(--save);border-color:transparent;color:var(--save-ink,white);font-weight:600}
+#add-record:hover{background:var(--save-hover)}
+#add-record .line-icon{stroke-width:2.2}
+@media(min-width:375px) and (max-width:700px){
+  #add-record{width:auto;padding-inline:9px;gap:3px}
+  #add-record span{position:static;width:auto;height:auto;clip-path:none}
+}
+@media(max-width:340px){header .tools{gap:2px}}
+@media(max-width:365px){
+  .form-head .stock-tools{max-width:37%}
+  .form-head{gap:5px}
+}
+@media(max-width:540px){header>div{gap:6px;min-height:55px}.tools button{padding-inline:7px}}
+
+
+
+#chart-view{margin-bottom:40px}
+
+
+/* Shared sizing for both themes */
+:root :is(main,header>div,.transfer-inner){max-width:1240px}
+:root header>div{min-height:64px}
+:root .mark{border-radius:9px;font-size:29px}
+:root .brand{font-size:18px;letter-spacing:-.02em}
+:root .card,:root dialog{border:1px solid var(--rule);border-radius:16px}
+[data-theme="light"] .card,[data-theme="light"] dialog{box-shadow:0 2px 5px #21375404,0 5px 18px #21375403}
+[data-theme="light"] .form{border-color:var(--rule)}
+:root h2{font-size:19px;font-weight:630}
+:root :is(button,select,input,textarea){border-radius:8px}
+[data-theme="light"] :is(input,textarea,select){border-color:var(--field-line)}
+:root .field{font-weight:550;font-size:13px;margin-top:16px}
+:root :is(input,textarea){font-size:14px;margin-top:6px;padding:10px 12px}
+[data-theme="light"] :is(input,textarea)::placeholder{color:var(--soft)}
+:root .form :focus-visible{outline:3px solid var(--form-rule);outline-offset:0}
+:root .form :focus-visible{border-color:var(--focus)}
+:root .form .primary{padding-block:11px}
+[data-theme="light"] .tools button{color:var(--soft);border-color:transparent;background:none}
+[data-theme="light"] .tools button:hover{color:var(--accent);background:var(--hover)}
+
+
+
+
+:root .entry button{padding:5px 6px}
+[data-theme="light"] .entry button{color:var(--accent);border-color:transparent}
+[data-theme="light"] .entry p{color:var(--soft)}
+:root .chart-controls select,:root .stock-tools select{border:1px solid var(--rule);padding:7px 9px}
+[data-theme="light"] .chart-controls select,[data-theme="light"] .stock-tools select{background:var(--inset)}
+:root .chart-controls{margin-bottom:4px}
+:root #prices{margin-top:8px}
+:root .price-card{border-radius:10px}
+:root .readout{border-radius:9px}
+:root #cancel{margin-top:8px}
+[data-theme="light"] dialog::backdrop{background:#17264158}
+@media(min-width:900px){
+  :root .layout{grid-template-columns:minmax(360px,.92fr) minmax(0,1.18fr);gap:22px}
+}
+@media(max-width:540px){
+  :root header>div{min-height:56px}
+  :root .brand{font-size:15px}
+  :root .tools button{padding-inline:5px}
+  :root main{padding-top:12px}
+
+  :root h2{font-size:17px}
+  :root .chart-controls select{padding-inline:5px}
+}
+
+main{
+  display:grid;
+  grid-template-columns:minmax(310px,.78fr) minmax(0,1.35fr);
+  grid-template-rows:auto 1fr;
+  gap:18px;align-items:start;padding-bottom:40px;
+}
+.form{grid-area:1/1/3/2;position:sticky;top:12px}
+#chart-view{grid-area:1/2;margin:0}
+.history{grid-area:2/2;min-width:0}
+.graph{padding:14px 20px 18px}
+.chart-head{padding:14px 20px}
+.chart-controls{max-width:100%}
+.graph .plot{height:192px}
+.price-card{padding:6px 10px;min-width:0;max-width:100%;overflow-wrap:anywhere}
+.price-card b{font-size:17px}
+.readout{font-size:13px}
+.palette-box{border:0;padding:0;margin:18px 0;min-width:0}
+.palette-box legend{font-weight:600;margin-bottom:8px}
+.swatches{display:flex;gap:7px;flex-wrap:wrap}
+.swatches button{
+  padding:8px 10px;display:flex;align-items:center;gap:7px;
+  font-size:13px;border-radius:9px;color:var(--ink);background:var(--panel)
+}
+.swatches button[aria-pressed="true"]{border-color:var(--line-a);box-shadow:inset 0 0 0 1px var(--line-a)}
+.swatches i{display:block;width:25px;height:14px;border-radius:7px;background:linear-gradient(110deg,var(--line-a) 52%,var(--line-b) 53%)}
+@media(max-width:850px){
+  main{display:flex;flex-direction:column;gap:14px}
+  main>.card{width:100%;min-width:0}
+  .form{position:static;order:0}
+  #chart-view{order:1}
+  .history{order:2}
+}
+@media(max-height:680px){.form{position:static}}
+
+#views{display:flex;gap:24px;align-items:center}
+#views button{
+  background:transparent;color:var(--soft);font-size:15px;
+  padding:5px 1px 9px;border:0;border-radius:0;border-bottom:2px solid transparent;
+}
+#views button[aria-pressed="true"]{color:var(--accent);border-color:currentColor;font-weight:650}
+#layout-options button[aria-pressed="true"]{border-color:var(--accent);box-shadow:inset 0 0 0 1px var(--accent)}
+[data-layout="quick"] main{display:flex;flex-direction:column;align-items:stretch}
+[data-layout="quick"] .form{
+  display:grid;position:static;grid-template-columns:minmax(0,1.25fr) minmax(155px,1fr) minmax(0,1.75fr);
+  column-gap:18px;align-items:start;
+  grid-template-areas:"head head head" "stock date numbers" "name . hint" "journal journal journal" "cancel cancel cancel" "status status status";
+}
+[data-layout="quick"] .form-head{grid-area:head;justify-content:flex-start;gap:18px}
+[data-layout="quick"] .form>.field:first-of-type{grid-area:stock}
+[data-layout="quick"] .form>.field:nth-of-type(2){grid-area:date}
+[data-layout="quick"] .pair{grid-area:numbers;grid-template-columns:repeat(2,minmax(0,1fr))}
+[data-layout="quick"] #stock-name{grid-area:name}
+[data-layout="quick"] #hint{grid-area:hint}
+[data-layout="quick"] .form>.field:last-of-type{grid-area:journal;padding-right:148px}
+[data-layout="quick"] #note{min-height:46px;height:46px}
+[data-layout="quick"] .form>.primary{grid-area:journal;align-self:end;justify-self:end;width:130px;min-height:46px;margin:0}
+[data-layout="quick"] #cancel{grid-area:cancel;justify-self:end;margin-top:8px}
+[data-layout="quick"] #status{grid-area:status}
+[data-layout="quick"] .history{display:grid;grid-template-columns:auto minmax(0,1fr);gap:12px;align-items:center}
+[data-layout="quick"] #filters{justify-content:flex-end;margin:0}
+[data-layout="quick"] #records{grid-column:1/-1;min-width:0}
+[data-layout="quick"] #records .entry{grid-template-columns:minmax(165px,1fr) minmax(115px,.72fr) minmax(0,2fr) auto}
+[data-layout="quick"] #records .entry p{grid-column:3;grid-row:1}
+[data-layout="quick"] #records .entry button{grid-column:4;grid-row:1}
+[data-layout="quick"] .record-cost{text-align:left}
+[data-layout="quick"] .graph .plot{height:clamp(220px,23vw,305px)}
+@media(max-width:850px){
+  [data-layout="quick"] .form{
+    grid-template-columns:repeat(2,minmax(0,1fr));column-gap:10px;
+    grid-template-areas:"head head" "stock date" "name name" "numbers numbers" "hint hint" "journal journal" "save save" "cancel cancel" "status status";
+  }
+  [data-layout="quick"] .form>.field:last-of-type{padding:0}
+  [data-layout="quick"] #note{height:70px}
+  [data-layout="quick"] .form>.primary{grid-area:save;width:100%;margin-top:14px}
+  [data-layout="quick"] .history{display:block}
+  [data-layout="quick"] #records .entry{grid-template-columns:minmax(0,1fr) auto auto;gap:8px}
+  [data-layout="quick"] #records .entry p{grid-column:1/-1;grid-row:2}
+  [data-layout="quick"] #records .entry button{grid-column:3}
+  [data-layout="quick"] .record-cost{text-align:right}
+  [data-layout="quick"] .form-head{justify-content:space-between;gap:6px}
+  [data-layout="quick"] .form .field{min-width:0}
+  [data-layout="quick"] #day{padding-inline:5px}
+}
+@media(max-width:365px){
+  [data-layout="quick"] .form{grid-template-areas:"head head" "stock stock" "name name" "date date" "numbers numbers" "hint hint" "journal journal" "save save" "cancel cancel" "status status"}
+}
+
+[data-theme="dark"] #views{--accent:#c7dba6}
+[data-theme="dark"] .form{--focus:#a5bf87}
+[data-theme="dark"] .form :is(input,textarea,select){border-color:var(--field-line)}
+
+[data-layout="split"] #views{grid-column:1/-1}
+[data-layout="split"] .form{grid-area:auto;position:static}
+[data-layout="split"] .history{grid-area:auto}
+[data-layout="split"] #chart-view{grid-area:auto;grid-column:1/-1}
+[data-layout="split"] .graph .plot{height:clamp(220px,23vw,305px)}
+@media(min-width:761px){
+  [data-layout="split"] main{
+    display:grid;grid-template-columns:minmax(315px,.92fr) minmax(0,1.18fr);
+    grid-template-rows:auto auto;gap:18px 22px;
+  }
+  /* Keep both cards anchored while the history entries scroll. */
+  [data-layout="split"] body:has(#form:not([hidden])){
+    display:grid;grid-template-rows:auto minmax(0,1fr);
+    height:100vh;height:100dvh;min-height:420px;
+  }
+  [data-layout="split"] main:has(#form:not([hidden])){
+    margin-block:0;padding-bottom:18px;grid-template-rows:auto minmax(0,1fr);
+  }
+  [data-layout="split"] .form{max-height:100%;overflow-y:auto}
+  [data-layout="split"] .history{
+    display:grid;grid-template-rows:auto minmax(0,1fr);max-height:100%;
+  }
+  [data-layout="split"] #records{overflow-y:auto;overscroll-behavior-y:contain}
+}
+@media(max-width:760px){
+  [data-layout="split"] main{display:flex;align-items:stretch}
+}
+
+/* Shared select controls. Render the list outside the scrolling cards. */
+:root{
+  --menu-accent:var(--accent);--menu-paper:#fff;--menu-ink:#202124;
+  --menu-label:#79797f;--menu-check:#56575b;--menu-edge:#dedee1;--menu-hover:#f3f3f4;
+  --menu-shadow:0 8px 24px #17191c0d,0 2px 5px #17191c05;
+}
+:root[data-theme="dark"]{
+  --menu-accent:#c7dba6;--menu-paper:var(--panel);--menu-ink:var(--ink);
+  --menu-label:#acadb2;--menu-check:#dbdcdf;--menu-edge:#404145;--menu-hover:#303135;
+  --menu-shadow:0 14px 36px #0006,0 2px 6px #0003;
+}
+:root .menu-trigger{
+  display:inline-flex;align-items:center;justify-content:space-between;gap:9px;
+  min-width:0;max-width:100%;height:34px;padding:0 10px 0 12px;
+  color:var(--ink);background:var(--inset);border:1px solid var(--rule);
+  font-size:13px;line-height:1.4;border-radius:9px;
+}
+.menu-trigger span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+:root #pick-trigger{width:100%;min-width:0;background:var(--inset)}
+:root .stock-tools{width:130px}
+:root #stocks-trigger{width:clamp(112px,13vw,157px)}
+:root .menu-trigger .line-icon{width:15px;height:15px;color:var(--soft)}
+:root .menu-trigger:not(:disabled):hover{border-color:color-mix(in srgb,var(--menu-accent) 48%,var(--rule))}
+:root .menu-trigger[aria-expanded="true"],:root #pick-trigger[aria-expanded="true"]{
+  color:var(--menu-accent);background:var(--panel);border-color:var(--menu-accent);
+  box-shadow:0 0 0 3px color-mix(in srgb,var(--menu-accent) 11%,transparent);
+}
+:root .menu-trigger[aria-expanded="true"] .line-icon{color:currentColor;transform:rotate(180deg)}
+:root .menu-trigger[aria-expanded="false"]:focus-visible{outline:2px solid var(--menu-accent);outline-offset:2px}
+:root .menu-trigger[aria-expanded="true"]:focus-visible{outline:none}
+#choice-list{
+  position:fixed;z-index:50;margin:0;padding:4px;overflow-y:auto;overscroll-behavior:contain;
+  background:var(--menu-paper);color:var(--menu-ink);border:1px solid var(--menu-edge);border-radius:17px;
+  box-shadow:var(--menu-shadow);scrollbar-width:thin;scrollbar-color:var(--menu-edge) transparent;
+  font-size:14px;line-height:1.45;font-weight:400;font-variant-numeric:tabular-nums;
+}
+#choice-list::before{
+  content:attr(data-caption);display:block;color:var(--menu-label);
+  padding:6px 9px 5px;font-size:12px;font-weight:550;
+}
+.choice{
+  display:flex;align-items:center;gap:10px;min-height:33px;
+  padding:6px 9px;cursor:pointer;user-select:none;border-radius:12px;
+}
+.choice-name{flex:1;min-width:0;overflow-wrap:anywhere}
+.choice-code{color:var(--menu-label);font-size:12px}
+.choice .line-icon{width:16px;height:16px}
+.choice .dot{flex:none;width:8px;height:8px;border-radius:50%;margin:0 4px;background:var(--stock-color,var(--soft))}
+.choice .tick{margin-left:auto;stroke-width:1.8;color:var(--menu-check)}
+#choice-list.highlight .choice.active,.choice:active{background:var(--menu-hover)}
+.choice.manage{color:var(--menu-accent)}
+.choice.recent .line-icon:first-child{color:var(--menu-accent)}
+.choice.recent[aria-selected="true"]{background:var(--inset);color:var(--menu-accent);font-weight:550}
+.choice+.manage,.choice.month-start{position:relative;margin-top:11px}
+.choice+.manage:before,.choice.month-start:before{content:"";position:absolute;top:-6px;left:9px;right:9px;border-top:1px solid var(--menu-edge)}
+@media(max-width:850px){
+  :root .menu-trigger{font-size:12px;padding-inline:9px;gap:6px}
+  :root #pick-trigger{font-size:13px}
+}
+@media(max-width:540px){
+  :root #filters{width:100%;display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:6px}
+  :root #stocks-trigger{width:100%}
+  :root .menu-trigger{height:36px;padding-inline:7px;gap:4px}
+  .choice{min-height:43px;font-size:14px}
+}
+@media(max-width:350px){
+  :root #filters{grid-template-columns:1fr 1fr}
+  :root #stocks-trigger{grid-column:1/-1}
+}
+
+#transfer-bar{
+  color:var(--ink);background:var(--inset);border-top:1px solid var(--rule);font-size:13px;
+}
+.transfer-inner{
+  display:flex;align-items:center;gap:12px;justify-content:space-between;flex-wrap:wrap;
+  padding-block:12px;
+}
+#transfer-text{flex:1 1 240px;overflow-wrap:anywhere;margin:0;line-height:1.6}
+#transfer-text strong{display:block;color:var(--menu-accent);font-size:14px}
+#transfer-text .line-icon{margin-right:6px;vertical-align:-.15em;stroke-width:2.3}
+#transfer-bar[data-state="error"] strong,#share-status[data-state="error"]{color:var(--cost-red)}
+#share-status[data-state="busy"]{color:var(--menu-accent)}
+#share-status:is([data-state="busy"],[data-state="error"]){background:var(--inset);padding:9px 12px;border-radius:8px}
+#transfer-actions{display:flex;gap:7px;flex-wrap:wrap;align-items:center}
+#transfer-actions button,#close-share{font-size:13px;padding:6px 10px}
+#merge-link{background:var(--save);color:var(--save-ink,white)}
+#dismiss-link,#close-share{background:transparent;color:var(--soft)}
+#share-dialog{padding:0;overflow:auto;max-height:90dvh}
+#share-dialog .share-head{padding:16px 21px 12px;background:var(--panel);position:sticky;top:0;border-bottom:1px solid var(--rule)}
+#share-dialog .share-content{padding:17px 21px 21px}
+#share-dialog small{display:block;margin-top:8px;line-height:1.65}
+#share-dialog .settings-actions{flex-wrap:wrap;margin-bottom:0}
+#share-dialog .settings-actions .primary{padding:9px 14px}
+#share-export{padding-bottom:17px;border-bottom:1px solid var(--rule)}
+#copy-link{margin-top:12px}
+#copy-status{font-size:13px;color:var(--menu-accent);margin-top:8px}
+#copy-status:empty{display:none}
+#copy-status[data-state="error"]{color:var(--cost-red)}
+#share-link,#manual-link{min-height:76px;height:84px;overflow-wrap:anywhere}
+#manual-link{font-size:13px;margin-top:10px}
+#share-export:not([hidden])~.settings-actions #view-link{background:var(--inset);color:var(--menu-accent)}
+#share-status:empty{display:none}
+#share-status{color:var(--soft);margin-top:12px}
+#records .first-import{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center;justify-content:space-between;padding:22px 0 4px;font-size:14px;color:var(--soft)}
+#records .first-import button{font-size:13px;color:var(--ink);padding:8px 12px}
+@media(max-width:540px){
+  .transfer-inner{gap:7px}
+  #share-dialog .share-content{padding:14px}
+  #share-dialog .share-head{padding:12px 14px}
+}
+/* One stock uses a headline and two independent scales. */
+.graph{container-type:inline-size}
+#stock-summary:not([hidden]){display:flex;align-items:center;gap:18px 32px;flex-wrap:wrap;padding:7px 0 15px}
+#stock-summary>div{min-width:0;overflow-wrap:anywhere}
+#stock-summary .identity{margin-right:auto;display:grid;gap:2px}
+#stock-code{font-size:13px;font-weight:600;letter-spacing:.06em;color:var(--soft);font-variant-numeric:tabular-nums}
+#stock-heading{margin:0;font-size:23px;line-height:1.3;letter-spacing:-.02em}
+#stock-summary small{display:block;font-size:12px;line-height:1.55;color:var(--soft)}
+#stock-summary .stat{font-size:13px;color:var(--soft)}
+.stat b{font-size:25px;line-height:1.4;font-weight:620;font-variant-numeric:tabular-nums;color:var(--ink);letter-spacing:-.025em}
+.stat b+span{margin-left:5px;font-size:12px}
+/* Center each masked metric and compensate for the raised asterisk glyph. */
+[data-mask="true"] #stock-summary .stat{text-align:center}
+[data-mask="true"] #stock-summary .stat small:first-child{justify-content:center}
+[data-mask="true"] #stock-summary .stat:not(.unknown) :is(b,b+span){vertical-align:middle}
+[data-mask="true"] #stock-summary .stat:not(.unknown) b{position:relative;top:.16em}
+#stock-summary .delta-mask{position:relative;top:.2em}
+#stock-summary .stat small:first-child{display:flex;align-items:center;gap:7px}
+.stat small:first-child:before{content:'';width:21px;border-top:2px solid var(--cost-line)}
+.stat.holdings small:first-child:before{border:0;height:3px;background:radial-gradient(circle,var(--qty-line) 1px,transparent 1.2px) left center/5px 3px repeat-x;opacity:.74}
+#stock-summary .holdings:not(.unknown) b{font-size:20px;font-weight:520;line-height:1.75;color:var(--soft)}
+.title-tools{display:flex;align-items:center;gap:8px}
+#mask-switch{
+  display:grid;place-items:center;width:34px;height:34px;padding:0;
+  color:var(--soft);border:0;background:transparent;
+}
+#mask-switch .line-icon{width:18px;height:18px}
+#mask-switch:hover,#mask-switch[aria-pressed="true"]{background:var(--inset);color:var(--accent)}
+.stock-input{position:relative;display:block}
+#stock-overlay,.amount-mask{position:absolute;left:12px;right:12px;top:50%;transform:translateY(-50%);pointer-events:none;font-weight:500;font-size:14px}
+.amount-mask{display:none}
+[data-mask="true"] .pair input:not(:focus):not(:placeholder-shown)+.amount-mask{display:block}
+[data-mask="true"] .pair input:not(:focus):not(:placeholder-shown),
+[data-mask="true"] #stock:not(:placeholder-shown){color:transparent;-webkit-text-fill-color:transparent;caret-color:var(--ink)}
+[data-mask="true"] #stock::selection{background:transparent;color:transparent}
+[data-mask="true"] #stock-name{display:none}
+@media(max-width:500px){#stock-summary .holdings:not(.unknown) b{font-size:18px;line-height:1.64}}
+#stock-summary .holdings.unknown small:first-child:before{display:none}
+#stock-summary .unknown b{font-size:16px;font-weight:500;color:var(--soft);line-height:2.15}
+#multi-caption:not([hidden]){display:block;margin:0 0 8px}
+#prices:empty{display:none}
+@container (max-width:475px){
+  #stock-summary:not([hidden]){display:grid;grid-template-columns:1fr 1fr;gap:12px}
+  #stock-summary .identity{grid-column:1/-1}
+  #stock-summary .stat{align-self:start}
+  #stock-heading{font-size:20px;margin:0}
+  .stat b{font-size:21px}
+  #stock-summary .stat small{font-size:11px}
+  .stat small:first-child:before{width:15px}
+}
+[data-layout="side"] #chart-view{grid-area:1/1/2/-1;width:100%;min-width:0;order:-1}
+[data-layout="side"] .graph .plot{height:clamp(185px,24vh,265px)}
+[data-layout="side"] .graph{padding-block:12px 14px}
+[data-layout="side"] #stock-summary{padding:0 0 4px}
+[data-layout="side"] .chart-head{padding-block:11px}
+[data-layout="side"] #records{overflow-y:auto;scrollbar-width:thin;scrollbar-color:var(--field-line) transparent}
+@media(min-width:761px){
+  [data-layout="side"] main{display:grid;grid-template-columns:minmax(315px,.92fr) minmax(0,1.18fr);grid-template-rows:auto auto}
+  [data-layout="side"] .form{grid-area:2/1;position:sticky;top:12px;max-height:calc(100dvh - 24px);overflow:auto}
+  /* Let the form set the row height even when the history has many entries. */
+  [data-layout="side"] .history{
+    grid-area:2/2;align-self:stretch;contain:size;
+    display:grid;grid-template-rows:auto minmax(0,1fr);
+  }
+  [data-layout="side"] .form-head{gap:6px}
+  [data-layout="side"] .stock-tools{flex:1;max-width:130px}
+}
+@media(max-width:760px){
+  [data-layout="side"] .form{position:static}
+  [data-layout="side"] #records{max-height:min(60dvh,480px)}
+  [data-layout="side"] .form .field{margin-top:11px;min-width:0}
+  [data-layout="side"] #note{height:64px;min-height:56px}
+  [data-layout="side"] .form>.primary{margin-top:12px}
+  [data-layout="side"] .graph .plot{height:220px}
+}
+@media(min-width:366px) and (max-width:760px){
+  [data-layout="side"] .form{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:10px}
+  [data-layout="side"] .form>*{grid-column:1/-1}
+  [data-layout="side"] .form>.field:nth-of-type(1){grid-area:2/1}
+  [data-layout="side"] .form>.field:nth-of-type(2){grid-area:2/2}
+  [data-layout="side"] #day{min-width:0;padding-inline:6px}
+}
+/* Cost calendar */
+#history>.row{flex-wrap:wrap;gap:6px}
+#open-calendar{
+  display:inline-flex;align-items:center;gap:5px;font-size:12px;font-weight:550;
+  padding:5px 9px;color:var(--accent);background:var(--inset);border-color:transparent
+}
+#open-calendar:hover{border-color:currentColor}
+#open-calendar .line-icon{width:15px;height:15px}
+[data-theme="dark"] #open-calendar{color:#c7dba6}
+#calendar{
+  --cal-accent:var(--accent);--origin:#885608;--gold:#fff3d4;
+  width:min(752px,96vw);max-width:96vw;max-height:94dvh;padding:0;font-variant-numeric:tabular-nums;
+  overscroll-behavior:contain;scrollbar-width:thin
+}
+[data-theme="dark"] #calendar{--cal-accent:#c7dba6;--origin:#ffcf72;--gold:#403525}
+body:has(#calendar[open]){overflow:hidden}
+.cal-head,.cal-nav,.cal-period,.cal-head h2,.cal-tabs,.cal-key{display:flex;align-items:center;gap:8px}
+.cal-head{position:sticky;top:0;z-index:1;background:var(--panel);padding:14px 22px;border-bottom:1px solid var(--rule)}
+.cal-head h2{font-size:18px;white-space:nowrap;margin-right:auto}
+#cal-title:focus{outline:none}
+.cal-head h2 svg{color:var(--cal-accent);width:20px;height:20px}
+#cal-stock-trigger{max-width:min(42vw,230px)}
+#calendar .cal-icon{width:32px;height:32px;flex:none;display:grid;place-items:center;padding:0;color:var(--soft);background:transparent;border:0}
+#calendar .cal-icon:hover{background:var(--inset);color:var(--ink)}
+#cal-prev svg{transform:rotate(90deg)}
+#cal-next svg{transform:rotate(-90deg)}
+.cal-body{padding:16px 22px 18px}
+.cal-nav{justify-content:space-between;flex-wrap:wrap}
+.cal-period{gap:3px}
+#cal-caption{font-weight:650;font-size:16px;min-width:96px;text-align:center}
+.cal-tabs{gap:2px;border-radius:10px;background:var(--inset);padding:3px}
+.cal-tabs button{font-size:13px;padding:5px 14px;border:none;background:transparent;color:var(--soft)}
+.cal-tabs [aria-pressed=true]{color:var(--cal-accent);background:var(--panel);box-shadow:0 1px 4px #132a2014;font-weight:600}
+.cal-overview{margin:14px 0}
+.cal-overview.daily{display:grid;grid-template-columns:1.85fr 1fr;gap:9px}
+.cal-totals{display:grid;grid-template-columns:1fr 1fr 1.1fr;align-items:center;background:var(--form);border:1px solid var(--rule);border-radius:12px;padding:12px 0}
+.cal-totals>div{padding:0 18px;min-width:0;overflow-wrap:anywhere}
+.cal-totals>div+div{border-left:1px solid var(--rule)}
+.cal-totals strong{display:block;font-size:21px;line-height:1.3;letter-spacing:-.03em;margin-top:3px}
+#cal-net{font-size:24px}
+.cal-totals time{display:block;font-size:11px;color:var(--soft);margin-top:2px}
+.daily .cal-totals>div{padding-inline:14px}
+#cal-deltas{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;min-width:0}
+#cal-deltas>div{
+  display:grid;align-content:center;gap:3px;padding:10px 12px;overflow-wrap:anywhere;
+  border-radius:12px;border:1px solid color-mix(in srgb,var(--tone,var(--soft)) 20%,var(--panel));
+  background:color-mix(in srgb,var(--tone,var(--soft)) 7%,var(--panel))
+}
+#cal-deltas strong{color:var(--tone,var(--ink));font-size:21px;letter-spacing:-.03em;line-height:1.3}
+#cal-deltas small:last-child{font-size:11px}
+.cal-diff{display:flex;align-items:baseline;justify-content:space-between;gap:5px;color:var(--soft);font-size:12px;flex-wrap:wrap}
+.cal-diff strong{color:var(--tone,var(--ink));font-size:13px;margin:0}
+#cal-breakdown{font-size:12px;color:var(--soft);margin-top:12px}
+#cal-breakdown summary{cursor:pointer;width:fit-content;padding:3px 0}
+#cal-breakdown p{line-height:1.8;margin-top:4px}
+#calendar .lower{--tone:var(--down)}
+#calendar .higher{--tone:var(--up)}
+.cal-totals strong,.cal-cell b,#cal-detail strong{color:var(--tone,var(--ink))}
+.cal-key{justify-content:space-between;color:var(--soft);font-size:12px;margin:0 0 9px;flex-wrap:wrap}
+#cal-grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:5px}
+.cal-weekday{text-align:center;font-size:12px;color:var(--soft);padding:1px 0 3px}
+#calendar .cal-cell{
+  min-width:0;position:relative;display:flex;flex-direction:column;justify-content:center;align-items:center;
+  min-height:54px;padding:5px 1px;gap:2px;font-size:12px;line-height:1.4;
+  background:var(--inset);border:1px solid transparent;overflow-wrap:anywhere;
+}
+#calendar .cal-cell:is(.lower,.higher){background:color-mix(in srgb,var(--tone) var(--weight),var(--panel))}
+.cal-cell b{font-size:14px;font-weight:620;letter-spacing:-.015em}
+#cal-grid[data-mode=day] .cal-cell{container-type:inline-size}
+#cal-grid[data-mode=day] b{font-size:min(14px,calc(175cqi / var(--digits)));white-space:nowrap}
+#calendar .cal-cell:disabled{opacity:1;background:transparent;color:var(--soft);border-color:var(--rule)}
+#calendar .cal-cell:not(:disabled):hover{border-color:var(--tone,var(--cal-accent))}
+#calendar .cal-cell[aria-pressed=true]{box-shadow:inset 0 0 0 1.6px var(--tone,var(--cal-accent))}
+.cal-cell.has-note:after,.cal-dot:before{content:'';width:5px;height:5px;background:var(--review);border-radius:50%}
+.cal-cell.has-note:after{position:absolute;top:7px;right:7px}
+.cal-dot:before{display:inline-block;margin:0 5px 2px 0}
+#cal-grid[data-mode=month]{grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+#cal-grid[data-mode=month] .cal-cell{min-height:108px;gap:3px;padding:9px 12px}
+#cal-grid[data-mode=year]{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+#cal-grid[data-mode=year] .cal-cell{padding:16px;gap:6px}
+#cal-grid:not([data-mode=day]) .cal-cell:not(:disabled){align-items:stretch;justify-content:flex-start;text-align:left;border-radius:12px}
+.cal-card-head{display:flex;align-items:center;justify-content:space-between;gap:3px;flex-wrap:wrap;font-weight:600;font-size:14px}
+.cal-card-head small{font-size:11px;font-weight:400;color:var(--soft)}
+.cal-changes{
+  display:flex;gap:4px 15px;flex-wrap:wrap;align-items:center;padding-top:6px;
+  border-top:1px solid color-mix(in srgb,var(--ink) 14%,transparent)
+}
+.cal-changes .cal-diff{gap:3px 7px;max-width:100%}
+.cal-changes strong{font-size:14px;font-weight:600;letter-spacing:-.01em;color:var(--soft)}
+.cal-changes strong:is(.lower,.higher){color:var(--tone)}
+#cal-grid[data-mode=month] .cal-changes{display:grid;grid-template-columns:minmax(0,1fr)}
+#cal-grid[data-mode=year] .cal-changes{margin-bottom:3px}
+.cal-year-meta{display:flex;flex-wrap:wrap;gap:2px 10px}
+.cal-period-values{display:flex;gap:2px 8px;align-items:baseline;justify-content:space-between;flex-wrap:wrap}
+.cal-period-values small{font-size:13px;display:flex;align-items:center;gap:5px}
+.cal-period-values svg{width:14px;height:14px}
+.cal-with-shares{container-type:inline-size}
+.cal-with-shares .cal-changes{display:grid;grid-template-columns:minmax(0,1fr)}
+.cal-with-shares .cal-diff{display:grid;grid-template-columns:5em 1fr 1fr;align-items:baseline}
+.cal-share-diff{font-size:13px;font-weight:550;text-align:right}
+@container (max-width:235px){
+  .cal-with-shares .cal-diff{grid-template-columns:auto 1fr;border-bottom:1px solid color-mix(in srgb,var(--ink) 9%,transparent);padding-bottom:5px}
+  .cal-with-shares .cal-diff strong{text-align:right}
+  .cal-share-diff{grid-column:1/-1;font-size:12px}
+  .cal-period-values small{font-size:12px}
+}
+#cal-grid[data-mode=year] .cal-diff strong{font-size:15px}
+#cal-grid:not([data-mode=day]) b{font-size:22px;line-height:1.3;color:var(--ink);margin-bottom:4px}
+#cal-grid[data-mode=year] b{font-size:25px}
+#cal-grid .cal-origin b{color:var(--origin)}
+#cal-grid[data-mode=year] .cal-vacant{background:transparent;color:var(--soft);border:1px dashed var(--field-line)}
+#cal-grid[data-mode=year] .cal-vacant b{font-weight:400;font-size:16px;margin:auto 0;color:var(--soft)}
+#calendar .cal-cell.cal-origin{background:var(--gold);--tone:var(--origin);border-color:color-mix(in srgb,var(--origin) 32%,transparent)}
+.cal-flag{width:12px;height:12px;color:var(--origin);vertical-align:-2px;margin-right:3px}
+.cal-cell>.cal-flag{position:absolute;top:5px;left:5px;margin:0}
+#cal-legend{display:flex;gap:12px;align-items:center;white-space:nowrap}
+#cal-compare button{font-size:12px;padding:3px 9px}
+#cal-detail:not(:empty){padding:12px 14px;border-radius:10px;background:var(--inset);margin-top:12px;font-size:13px;min-height:72px;max-height:160px;overflow:auto}
+#cal-detail>div{display:flex;align-items:baseline;gap:4px 15px;flex-wrap:wrap}
+#cal-detail .cal-diff{justify-content:start}
+#cal-detail>div+div{margin-top:5px}
+#cal-detail p{white-space:pre-wrap;overflow-wrap:anywhere;margin-top:6px;line-height:1.65}
+@media(max-width:680px){
+  .cal-overview.daily{grid-template-columns:1fr}
+  #cal-deltas>div{grid-template-columns:1fr auto;align-items:center;padding:7px 12px}
+  #cal-deltas strong{grid-row:2;grid-column:1/-1;font-size:18px}
+  #cal-grid[data-mode=month]{grid-template-columns:repeat(3,minmax(0,1fr))}
+}
+@media(max-width:580px){
+  .cal-head{padding:11px 12px;gap:5px}
+  .cal-head h2{font-size:16px;gap:5px}
+  .cal-body{padding:12px}
+  .cal-tabs button{padding:5px 8px;font-size:12px}
+  .cal-nav{gap:4px}
+  #cal-caption{min-width:78px;font-size:14px}
+  .cal-period{gap:0}
+  #calendar .cal-period button{width:26px}
+  #calendar .cal-totals>div{padding-inline:7px;text-align:center}
+  .cal-totals strong{font-size:16px}
+  #cal-net{font-size:18px}
+  .cal-key,.cal-totals small{font-size:11px}
+  #cal-grid{gap:3px}
+  #calendar .cal-cell{min-height:48px;font-size:11px}
+  #cal-grid[data-mode=day] b{font-size:min(12px,calc(184cqi / var(--digits)));letter-spacing:-.035em}
+  #cal-grid[data-mode=month]{grid-template-columns:repeat(2,minmax(0,1fr));gap:5px}
+  #cal-grid[data-mode=month] .cal-cell{min-height:65px;padding:8px}
+  #cal-detail .cal-diff,#cal-grid .cal-diff{font-size:11px;gap:3px}
+  #cal-grid .cal-changes strong{font-size:13px}
+  #cal-grid[data-mode=month] b{font-size:20px}
+  #cal-detail>div{gap:3px 9px}
+  #cal-grid[data-mode=year]{gap:7px}
+  #cal-grid[data-mode=year] .cal-cell{padding:11px;gap:6px}
+  #cal-grid[data-mode=year] b{font-size:21px}
+  .cal-cell>.cal-flag{width:9px;height:9px;left:2px;top:3px}
+  .cal-cell.cal-origin>span:first-child{padding-top:4px}
+  #cal-legend{gap:6px}
+  #cal-compare button{font-size:11px;padding:4px 6px}
+  #cal-legend{flex:1 0 auto;justify-content:space-between}
+  .cal-cell.has-note:after{top:5px;right:4px;width:4px;height:4px}
+}
+@media(max-width:360px){
+  .cal-body{padding:10px 8px}
+  .cal-tabs button{padding:5px 6px}
+  #cal-grid{gap:2px}
+  #calendar .cal-cell{padding-inline:0}
+}
+
+.cal-day-qty{font-size:11px;font-weight:500;line-height:1.3;text-align:center;color:var(--soft)}
+#cal-grid .cal-day-qty span:last-child{display:none}
+@container (max-width:76px){
+  #cal-grid .cal-day-qty span:first-child{display:none}
+  #cal-grid .cal-day-qty span:last-child{display:block;font-size:min(10px,calc(167cqi / var(--qty-digits)));white-space:nowrap}
+}
+#cal-detail .cal-day-comparisons{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+#cal-detail .cal-day-comparisons .cal-diff{display:flex;flex-wrap:wrap;gap:2px 6px}
+#cal-detail .cal-share-diff{font-size:12px}
+@media(max-width:620px){
+  #cal-detail .cal-day-comparisons .cal-diff{flex-direction:column;gap:1px}
+  #cal-detail .cal-share-diff{font-size:11px;text-align:left}
+  #cal-detail:not(:empty){padding:10px}
+  #cal-detail>div:first-child{font-size:12px}
+  #cal-grid[data-mode=day] .cal-cell{padding-block:4px;gap:1px}
+  #cal-compare button{min-height:31px}
+  .cal-tabs button{min-height:32px}
+}
+/* Quiet inline icons inherit the active theme. */
+[data-icon]>.line-icon,.entry button .line-icon,#as-of .line-icon{
+  width:15px;height:15px;vertical-align:-.19em;margin-right:5px
+}
+:is(h2,h3,legend,.field)[data-icon]>.line-icon{color:var(--accent)}
+[data-theme="dark"] :is(h2,h3,legend,.field)[data-icon]>.line-icon{color:#b4ca99}
+h2[data-icon]>.line-icon{width:20px;height:20px;margin-right:8px}
+.entry button .line-icon,#as-of .line-icon{width:13px;height:13px;margin-right:4px}
+.entry button{white-space:nowrap}
+.trend-icon{width:1em;height:1em;vertical-align:-.14em;margin-right:4px;stroke-width:2}
+.lower>.trend-icon{transform:scaleY(-1)}
+.cal-changes .trend-icon{opacity:.83}
+@media(max-width:420px){
+  .entry button .line-icon{display:none}
+  .field[data-icon]>.line-icon{width:13px;height:13px;margin-right:3px}
+}
+@container (max-width:360px){
+  #stock-summary .trend-icon{display:none}
+}
+</style></head><body>
+<svg width="0" height="0" aria-hidden="true" style="position:absolute">
+  <symbol id="symbol-chevron" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></symbol>
+  <symbol id="symbol-grid" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></symbol>
+  <symbol id="symbol-share" viewBox="0 0 24 24"><path d="M12 15V3m-4.5 4.5L12 3l4.5 4.5M5 11H4a1 1 0 0 0-1 1v7a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7a1 1 0 0 0-1-1h-1"/></symbol>
+  <symbol id="symbol-moon" viewBox="0 0 24 24"><path d="M21.2 13.2A9.3 9.3 0 0 1 10.8 2.8 9.3 9.3 0 1 0 21.2 13.2Z"/></symbol>
+  <symbol id="symbol-eye" viewBox="0 0 24 24"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/></symbol>
+  <symbol id="symbol-eye-off" viewBox="0 0 24 24"><path d="m3 3 18 18M9.7 5.3A11 11 0 0 1 12 5c6.5 0 10 7 10 7s-1 2-3 3.9M6 6.8C3.4 8.8 2 12 2 12s3.5 7 10 7c1.7 0 3.2-.5 4.6-1.2M10 10a3 3 0 0 0 4 4"/></symbol>
+  <symbol id="symbol-sun" viewBox="0 0 24 24"><path d="M16 12a4 4 0 1 1-8 0 4 4 0 1 1 8 0ZM12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5"/></symbol>
+  <symbol id="symbol-settings" viewBox="0 0 24 24"><path d="M3 7h4m5 0h9M3 17h9m5 0h4M12 7a2.5 2.5 0 1 1-5 0 2.5 2.5 0 0 1 5 0ZM17 17a2.5 2.5 0 1 1-5 0 2.5 2.5 0 0 1 5 0Z"/></symbol>
+  <symbol id="symbol-write" viewBox="0 0 24 24"><path d="M12 4H5a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2h13a2 2 0 0 0 2-2v-7M9 15l1-4 8.1-8.1a2.1 2.1 0 0 1 3 3L13 14Z"/></symbol>
+  <symbol id="symbol-chart" viewBox="0 0 24 24"><path d="M3 3v16a2 2 0 0 0 2 2h16M7 15l4-5 4 3 6-8"/></symbol>
+  <symbol id="symbol-trend" viewBox="0 0 24 24"><path d="m2 18 7-7 4 4 9-10m-8 0h8v8"/></symbol>
+  <symbol id="symbol-flag" viewBox="0 0 24 24"><path d="M5 21V3" stroke="currentColor" stroke-width="2.5"/><path d="M5 3h15l-3.5 5L20 13H5Z" fill="currentColor"/></symbol>
+  <symbol id="symbol-calendar" viewBox="0 0 24 24"><path d="M7 2v4m10-4v4M3 9h18M5 4h14a2 2 0 0 1 2 2v13a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2ZM9 15l2 2 4-4"/></symbol>
+  <symbol id="symbol-history" viewBox="0 0 24 24"><path d="M3 4v5h5M3.4 9a9 9 0 1 1-.15 5M12 7v5l3.5 2"/></symbol>
+  <symbol id="symbol-stock" viewBox="0 0 24 24"><path d="M5 4v4m0 8v4m7-18v3m0 8v5m7-11v4m0 7v4"/><rect x="3" y="8" width="4" height="8" rx="1"/><rect x="10" y="5" width="4" height="8" rx="1"/><rect x="17" y="11" width="4" height="7" rx="1"/></symbol>
+  <symbol id="symbol-date" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M7 3v4m10-4v4M3 10h18M8 15h2"/></symbol>
+  <symbol id="symbol-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></symbol>
+  <symbol id="symbol-cost" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.5"/><path d="m9 7 3 4 3-4m-6 5h6m-6 3h6m-3-4v7"/></symbol>
+  <symbol id="symbol-layers" viewBox="0 0 24 24"><path d="m2 7 10-5 10 5-10 5zM2 12l10 5 10-5M2 17l10 5 10-5"/></symbol>
+  <symbol id="symbol-book" viewBox="0 0 24 24"><rect x="5" y="3" width="16" height="18" rx="3"/><path d="M3 8h4m-4 8h4m4-8h6m-6 4h4"/></symbol>
+  <symbol id="symbol-pen" viewBox="0 0 24 24"><path d="m4 16 13-13a2 2 0 0 1 3 0l1 1a2 2 0 0 1 0 3L8 20l-6 2zM14 6l4 4"/></symbol>
+  <symbol id="symbol-star" viewBox="0 0 24 24"><path d="m12 2 3.2 6.5 7.1 1-5.1 5 1.2 7-6.4-3.3-6.4 3.3 1.2-7-5.1-5 7.1-1Z"/></symbol>
+  <symbol id="symbol-palette" viewBox="0 0 24 24"><path d="M12 3a9 9 0 0 0 0 18c3 0 1-3 2-5s7 1 7-5a9 9 0 0 0-9-8Z"/><path stroke-width="3" d="M7 12h.1M10 8h.1M15 8h.1"/></symbol>
+  <symbol id="symbol-link" viewBox="0 0 24 24"><path d="m10 14 4-4M8 11l-3 3a4.2 4.2 0 0 0 6 6l3-3m-4-10 3-3a4.2 4.2 0 0 1 6 6l-3 3"/></symbol>
+  <symbol id="symbol-copy" viewBox="0 0 24 24"><rect x="8" y="8" width="13" height="13" rx="3"/><path d="M15 5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2"/></symbol>
+  <symbol id="symbol-download" viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M3 15v4a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-4"/></symbol>
+  <symbol id="symbol-archive" viewBox="0 0 24 24"><rect x="2" y="4" width="20" height="5" rx="1.5"/><path d="M4 9v9a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9m-10 4h4"/></symbol>
+  <symbol id="symbol-alert" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v6m0 3v.1"/></symbol>
+  <symbol id="symbol-check" viewBox="0 0 24 24"><path d="M4.5 12.5l5 5 10-11"/></symbol>
+</svg>
+<header><div><span class="brand"><span class="mark">∿</span>成本手记</span><div class="tools">
+<button id="add-record" type="button" title="加一条" aria-controls="form"><svg class="line-icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M12 4v16M4 12h16"/></svg><span>加一条</span></button>
+<button id="share" title="分享记录"><svg class="line-icon" aria-hidden="true" focusable="false" viewBox="0 0 24 24"><use href="#symbol-share"/></svg><span>分享记录</span></button><button id="theme-switch" type="button"><svg class="line-icon" aria-hidden="true" focusable="false" viewBox="0 0 24 24"><use id="theme-glyph" href="#symbol-moon"/></svg><span id="theme-label"></span></button><button id="settings" type="button" title="设置"><svg class="line-icon" aria-hidden="true" focusable="false" viewBox="0 0 24 24"><use href="#symbol-settings"/></svg><span>设置</span></button></div></div><section id="transfer-bar" aria-label="接收记录" hidden>
+  <div class="transfer-inner">
+    <p id="transfer-text" role="status" aria-atomic="true"></p>
+    <div id="transfer-actions">
+      <button id="merge-link" hidden>合并新记录</button>
+      <button id="replace-link" hidden>使用链接版本</button>
+      <button id="dismiss-link">关闭</button>
+    </div>
+  </div>
+</section></header>
+<main>
+<nav id="views" aria-label="记录与曲线">
+  <button type="button" id="show-records" aria-pressed="true" aria-controls="form history"><svg class="line-icon" aria-hidden="true" focusable="false" viewBox="0 0 24 24"><use href="#symbol-write"/></svg>写记录</button>
+  <button type="button" id="show-chart" aria-pressed="false" aria-controls="chart-view"><svg class="line-icon" aria-hidden="true" focusable="false" viewBox="0 0 24 24"><use href="#symbol-chart"/></svg>看曲线</button>
+</nav>
+<form class="card form" id="form"><div class="form-head row"><h2><svg class="line-icon" aria-hidden="true" focusable="false" viewBox="0 0 24 24"><use href="#symbol-calendar"/></svg><span id="heading">写下今日记录</span></h2><div class="row stock-tools"><select id="pick" aria-label="选择常用股票"></select></div></div><label class="field" data-icon="stock">股票名称或代码<span class="stock-input"><input id="stock" autocomplete="off" required maxlength="40" list="names" placeholder="名称或代码"><span id="stock-overlay" aria-hidden="true" hidden></span></span><datalist id="names"></datalist></label><small id="stock-name" aria-live="polite"></small><label class="field" data-icon="date">记录日期<input id="day" type="date" required></label><div class="pair"><label class="field" data-icon="cost">成本价（元/股）<span class="stock-input"><input id="cost" type="number" required step="0.0001" placeholder="0.0000"><span class="amount-mask" aria-hidden="true">**</span></span></label><label class="field" data-icon="layers">持仓股数 <small>选填</small><span class="stock-input"><input id="qty" type="number" min="0" step="1" placeholder="沿用上次"><span class="amount-mask" aria-hidden="true">**</span></span></label></div><small id="hint"></small><label class="field" data-icon="book">复盘日记 <small>选填</small><textarea id="note" placeholder="今天为什么做 T？有哪些判断值得记下？"></textarea></label><button class="primary"><svg class="line-icon" aria-hidden="true" focusable="false" viewBox="0 0 24 24"><use href="#symbol-check"/></svg>保存记录</button><button id="cancel" type="button" hidden>取消编辑</button><p role="status" id="status"></p></form>
+<section id="chart-view" class="card chart" aria-label="看曲线">
+<div class="chart-head"><div class="title-tools"><h2><svg class="line-icon" aria-hidden="true" focusable="false" viewBox="0 0 24 24"><use href="#symbol-chart"/></svg><span id="chart-title">成本趋势</span></h2><button id="mask-switch" type="button" aria-pressed="false" aria-label="隐藏股票、成本和持仓" title="隐藏股票、成本和持仓"><svg class="line-icon" aria-hidden="true" viewBox="0 0 24 24"><use id="mask-glyph" href="#symbol-eye"/></svg></button></div><div id="filters" class="chart-controls"><select id="stocks" aria-label="查看股票"></select><select id="year" aria-label="年份"></select><select id="month" aria-label="时间范围或月份"></select></div></div>
+<div class="graph">
+<div id="stock-summary" hidden>
+  <div class="identity"><span id="stock-code" hidden></span><h3 id="stock-heading"></h3><small id="as-of"></small></div>
+  <div class="stat"><small>每股成本 · 左轴</small><b id="last-cost"></b><span>元/股</span><small id="cost-delta"></small></div>
+  <div class="stat holdings" id="holding-stat"><small id="qty-label"></small><b id="last-qty"></b><span id="qty-unit">股</span><small id="qty-delta"></small></div>
+</div>
+<small id="multi-caption" hidden>区间末次成本 · 点击股票查看成本与持仓对比</small><div id="prices" aria-label="各股票区间末次成本"></div><div class="plot"><canvas id="canvas" aria-label="成本趋势，详细数值见下方历史记录" tabindex="0"></canvas>
+<div id="tip" class="chart-tip" hidden>
+  <div id="tip-date"></div>
+  <div class="tip-price"><strong id="tip-cost"></strong> <span>元/股</span></div>
+  <div class="tip-position"><span id="tip-qty"></span><span id="tip-change" hidden></span></div>
+</div>
+<div class="empty" id="empty"></div></div><div class="readout" id="detail"></div></div></section>
+<section class="card history" id="history"><div class="row"><div class="title-tools"><h2><svg class="line-icon" aria-hidden="true" focusable="false" viewBox="0 0 24 24"><use href="#symbol-history"/></svg>历史复盘</h2></div><div class="row"><small id="count"></small><button type="button" id="open-calendar" aria-haspopup="dialog" aria-controls="calendar"><svg class="line-icon" aria-hidden="true"><use href="#symbol-calendar"/></svg>日历</button></div></div><div id="records" tabindex="0" aria-label="历史复盘记录"></div></section>
+</main>
+<dialog id="calendar" aria-labelledby="cal-title">
+  <div class="cal-head">
+    <h2 id="cal-title" tabindex="-1" autofocus><svg class="line-icon" aria-hidden="true"><use href="#symbol-calendar"/></svg>成本日历</h2>
+    <select id="cal-stock" aria-label="日历股票"></select>
+    <button type="button" class="cal-icon" id="cal-close" aria-label="关闭日历"><svg class="line-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m5 5 14 14M5 19 19 5"/></svg></button>
+  </div>
+  <div class="cal-body">
+    <div class="cal-nav">
+      <div class="cal-period">
+        <button type="button" class="cal-icon" id="cal-prev"><svg class="line-icon" aria-hidden="true"><use href="#symbol-chevron"/></svg></button>
+        <span id="cal-caption" aria-live="polite"></span>
+        <button type="button" class="cal-icon" id="cal-next"><svg class="line-icon" aria-hidden="true"><use href="#symbol-chevron"/></svg></button>
+      </div>
+      <div class="cal-tabs" role="group" aria-label="查看成本变化">
+        <button type="button" data-cal="day">按日</button>
+        <button type="button" data-cal="month">按月</button>
+        <button type="button" data-cal="year">按年</button>
+      </div>
+    </div>
+    <div class="cal-overview">
+      <div class="cal-totals">
+        <div><small><svg class="cal-flag" aria-hidden="true"><use href="#symbol-flag"/></svg>首次成本</small><strong id="cal-first"></strong><time id="cal-start"></time></div>
+        <div id="cal-opening"><small>月初首笔</small><strong id="cal-open-cost"></strong><time id="cal-open-date"></time></div>
+        <div><small id="cal-end-label"></small><strong id="cal-last"></strong><time id="cal-end"></time></div>
+        <div><small id="cal-net-label"></small><strong id="cal-net"></strong><small>元/股</small></div>
+      </div>
+      <div id="cal-deltas"></div>
+    </div>
+    <div class="cal-key">
+      <span id="cal-count"></span>
+      <div id="cal-legend"><span class="cal-dot">有复盘</span>
+        <div class="cal-tabs" id="cal-compare" role="group" aria-label="每日成本比较基准">
+          <button type="button" data-basis="previous">较上次</button>
+          <button type="button" data-basis="opening">较月初</button>
+          <button type="button" data-basis="first">较首次</button>
+        </div>
+      </div>
+    </div>
+    <div id="cal-grid"></div>
+    <div id="cal-detail" aria-live="polite"></div>
+    <details id="cal-breakdown">
+      <summary id="cal-breakdown-label"></summary>
+      <p id="cal-breakdown-text"></p>
+    </details>
+  </div>
+</dialog>
+
+<dialog id="dialog" aria-labelledby="dialog-title"><form id="settings-form"><h2 id="dialog-title" data-icon="settings">设置</h2>
+<fieldset class="palette-box">
+  <legend data-icon="grid">页面布局</legend>
+  <div class="swatches" id="layout-options">
+    <button type="button" data-view="split">A · 左写右看</button>
+    <button type="button" data-view="quick">B · 顶部快记</button>
+    <button type="button" data-view="side">C · 全宽曲线</button>
+  </div>
+</fieldset>
+<fieldset class="palette-box"><legend data-icon="palette">浅色配色</legend><div class="swatches" id="palette-options"></div></fieldset>
+<fieldset class="palette-box">
+  <legend data-icon="trend">成本升降配色</legend>
+  <div class="swatches" id="cost-colors">
+    <button type="button" data-down="red"><span class="red">降本红</span><span class="green">升本绿</span></button>
+    <button type="button" data-down="green"><span class="green">降本绿</span><span class="red">升本红</span></button>
+  </div>
+</fieldset>
+<hr><label class="field" data-icon="star">常用股票<textarea id="stock-list" placeholder="600519&#10;000001&#10;AAPL"></textarea></label><small>每行填一个代码或名称，也可以用逗号分隔。</small><p id="settings-status" role="status"></p><div class="row settings-actions"><button id="dismiss" type="button">关闭</button><button class="primary">保存列表</button></div></form><hr><h3 data-icon="archive">数据备份</h3><div class="tools"><button id="backup" data-icon="download">导出备份</button><button id="restore" data-icon="share">导入备份</button><input id="file" type="file" accept=".json" hidden></div></dialog>
+<dialog id="share-dialog" aria-labelledby="share-title">
+  <div class="row share-head"><h2 data-icon="share"><span id="share-title">分享记录</span></h2><button id="close-share">关闭</button></div>
+  <div class="share-content">
+    <div id="share-export">
+      <p id="share-scope"></p>
+      <button id="copy-link" type="button" data-icon="copy" class="primary"><span>复制分享链接</span></button>
+      <textarea id="manual-link" aria-label="手动复制分享链接" readonly hidden spellcheck="false"></textarea>
+      <p id="copy-status" role="status"></p>
+      <small>链接包含全部成本、持仓和复盘，拿到链接的人都能查看。记录有更新时，请重新分享。</small>
+    </div>
+    <label class="field" data-icon="link">从其他设备导入<textarea id="share-link" placeholder="粘贴分享链接或旧压缩码" spellcheck="false"></textarea></label>
+    <div class="row settings-actions"><button class="primary" id="view-link" data-icon="download">导入到本机</button></div>
+    <p role="status" id="share-status"></p>
+  </div>
+</dialog>
+<script>
+'use strict';
+const $=id=>document.getElementById(id), key='stock-cost-journal.v1';
+
+// The selects remain the source of values and change events for all layouts.
+const choiceList=document.createElement('div');
+choiceList.id='choice-list';
+choiceList.setAttribute('role','listbox');
+choiceList.hidden=true;
+document.body.append(choiceList);
+const fields=['pick','stocks','year','month','cal-stock'];
+const menuCaptions={pick:'常用股票',stocks:'选择股票',year:'选择年份',month:'时间范围','cal-stock':'日历股票'};
+let opened=null,activeChoice=-1,typed='',typedAt=0;
+function menuIcon(symbol){
+  const icon=document.createElementNS('http://www.w3.org/2000/svg','svg');
+  icon.setAttribute('class','line-icon');
+  icon.setAttribute('aria-hidden','true');
+  const use=document.createElementNS(icon.namespaceURI,'use');
+  use.setAttribute('href','#symbol-'+symbol);
+  icon.append(use);
+  return icon;
+}
+for(const target of document.querySelectorAll('[data-icon]'))target.prepend(menuIcon(target.dataset.icon));
+function markTrend(target,value){
+  if(!value)return;
+  const icon=menuIcon('trend');
+  icon.classList.add('trend-icon');
+  target.prepend(icon);
+}
+function syncMenus(){
+  for(const id of fields){
+    const select=$(id),button=$(id+'-trigger');
+    const label=select.selectedOptions[0]?.textContent||'';
+    button.firstChild.textContent=label;
+    button.disabled=select.disabled;
+    button.setAttribute('aria-label',select.getAttribute('aria-label')+'，'+label);
+    button.title=label;
+  }
+  if(opened)fillChoices();
+}
+function closeChoices(){
+  if(!opened)return;
+  opened.button.setAttribute('aria-expanded','false');
+  opened.button.removeAttribute('aria-activedescendant');
+  opened=null;
+  activeChoice=-1;
+  typed='';
+  choiceList.hidden=true;
+  choiceList.replaceChildren();
+}
+function placeChoices(){
+  if(!opened)return;
+  const r=opened.button.getBoundingClientRect();
+  if(!r.width||r.bottom<0||r.top>innerHeight)return closeChoices();
+  const edge=10,gap=7;
+  const wide=['stocks','cal-stock','pick'].includes(opened.select.id);
+  const width=Math.min(innerWidth-2*edge,Math.max(r.width,wide?252:196));
+  const start=['pick','month'].includes(opened.select.id)?r.right-width:r.left;
+  const below=innerHeight-r.bottom-edge-gap,above=r.top-edge-gap;
+  choiceList.style.width=width+'px';
+  choiceList.style.left=Math.max(edge,Math.min(start,innerWidth-edge-width))+'px';
+  const need=Math.min(306,choiceList.scrollHeight+2);
+  const flip=below<need&&above>below;
+  choiceList.style.maxHeight=Math.max(0,Math.min(306,flip?above:below))+'px';
+  choiceList.style.top=(flip?r.top-gap-choiceList.offsetHeight:r.bottom+gap)+'px';
+}
+function activateChoice(i,scroll=true,highlight=true){
+  const items=choiceList.children;
+  if(!items.length)return;
+  items[activeChoice]?.classList.remove('active');
+  activeChoice=Math.min(items.length-1,Math.max(0,i));
+  const item=items[activeChoice];
+  item.classList.add('active');
+  choiceList.classList.toggle('highlight',highlight);
+  opened.button.setAttribute('aria-activedescendant',item.id);
+  if(scroll){
+    const top=item.offsetTop-5,bottom=item.offsetTop+item.offsetHeight+5;
+    if(activeChoice===0)choiceList.scrollTop=0;
+    else if(top<choiceList.scrollTop)choiceList.scrollTop=top;
+    else if(bottom>choiceList.scrollTop+choiceList.clientHeight)choiceList.scrollTop=bottom-choiceList.clientHeight;
+  }
+}
+function fillChoices(){
+  const {select}=opened;
+  const stockField=['stocks','cal-stock','pick'].includes(select.id);
+  const options=Array.from(select.options).filter(opt=>select.id!=='pick'||opt.index!==0);
+  const items=options.map((opt,i)=>{
+    const item=document.createElement('div');
+    item.className='choice';
+    item.id='choice-'+i;
+    item.dataset.index=opt.index;
+    item.setAttribute('role','option');
+    item.setAttribute('aria-selected',String(opt.selected));
+    const label=document.createElement('span');
+    label.className='choice-name';
+    label.textContent=opt.textContent;
+    if(select.id==='month'){
+      if(recentRanges.has(opt.value)){
+        item.classList.add('recent');
+        item.append(menuIcon('clock'));
+      }else if(!opt.value)item.classList.add('month-start');
+    }else if(opt.dataset.action==='manage'){
+      item.classList.add('manage');
+      item.append(menuIcon('settings'));
+    }else if(stockField&&!opt.value){
+      item.append(menuIcon('grid'));
+    }else if(stockField){
+      const dot=document.createElement('span');
+      dot.className='dot';
+      if(colors.has(opt.value))dot.style.setProperty('--stock-color',colors.get(opt.value));
+      item.append(dot);
+    }
+    item.append(label);
+    const name=stockField&&!masked&&nameCache[codeFor(opt.value)]?.name;
+    if(name){
+      label.textContent=name;
+      const code=document.createElement('span');
+      code.className='choice-code';
+      code.textContent=opt.value;
+      item.append(code);
+    }
+    if(opt.selected){
+      const tick=menuIcon('check');
+      tick.classList.add('tick');
+      item.append(tick);
+    }
+    item.onpointermove=e=>{if(e.pointerType==='mouse')activateChoice(i,false)};
+    item.onpointerleave=()=>choiceList.classList.remove('highlight');
+    item.onclick=()=>commitChoice(i);
+    return item;
+  });
+  choiceList.replaceChildren(...items);
+  placeChoices();
+  if(opened)activateChoice(activeChoice<0?options.findIndex(opt=>opt.selected):activeChoice,true,false);
+}
+function openChoices(select,button){
+  closeChoices();
+  if(select.disabled)return;
+  opened={select,button};
+  (select.closest('dialog')||document.body).append(choiceList);
+  choiceList.dataset.caption=menuCaptions[select.id];
+  if(select.id==='month'&&select.dataset.end)choiceList.dataset.caption+=' · 截至 '+select.dataset.end;
+  choiceList.setAttribute('aria-label',select.getAttribute('aria-label'));
+  choiceList.hidden=false;
+  choiceList.scrollTop=0;
+  button.setAttribute('aria-expanded','true');
+  button.focus({preventScroll:true});
+  fillChoices();
+}
+function commitChoice(i){
+  if(!opened||!choiceList.children[i])return;
+  const {select}=opened;
+  select.selectedIndex=Number(choiceList.children[i].dataset.index);
+  closeChoices();
+  select.dispatchEvent(new Event('change',{bubbles:true}));
+  syncMenus();
+}
+for(const id of fields){
+  const select=$(id),button=document.createElement('button');
+  button.type='button';
+  button.className='menu-trigger';
+  button.id=id+'-trigger';
+  button.setAttribute('role','combobox');
+  button.setAttribute('aria-expanded','false');
+  button.setAttribute('aria-controls',choiceList.id);
+  button.setAttribute('aria-haspopup','listbox');
+  button.append(document.createElement('span'),menuIcon('chevron'));
+  select.hidden=true;
+  select.after(button);
+  button.onclick=()=>opened?.button===button?closeChoices():openChoices(select,button);
+  button.onkeydown=e=>{
+    if(e.ctrlKey||e.metaKey||e.isComposing)return;
+    const k=e.key;
+    if(k==='Tab'){closeChoices();return}
+    if(k==='Escape'){if(opened){e.preventDefault();closeChoices()}return}
+    if(k==='Enter'||k===' '){
+      e.preventDefault();
+      if(!e.repeat)opened?commitChoice(activeChoice):openChoices(select,button);
+      return;
+    }
+    const move=['ArrowDown','ArrowUp','Home','End'].includes(k);
+    if(!move&&k.length!==1)return;
+    e.preventDefault();
+    const wasOpen=opened?.button===button;
+    if(!wasOpen)openChoices(select,button);
+    if(!opened)return;
+    if(k==='Home')activateChoice(0);
+    else if(k==='End')activateChoice(choiceList.children.length-1);
+    else if(move){
+      if(wasOpen)activateChoice(activeChoice+(k==='ArrowDown'?1:-1));
+    }else{
+      const now=Date.now();
+      typed=(now-typedAt<700?typed:'')+k.toLowerCase();
+      typedAt=now;
+      const i=Array.from(choiceList.children).findIndex(el=>
+        !(el.classList.contains('recent')&&/^\d/.test(typed))&&el.textContent.toLowerCase().includes(typed));
+      if(i>=0)activateChoice(i);
+    }
+  };
+}
+function outsideChoices(e){
+  if(opened&&!opened.button.contains(e.target)&&!choiceList.contains(e.target))closeChoices();
+}
+document.addEventListener('pointerdown',outsideChoices,true);
+document.addEventListener('focusin',outsideChoices);
+choiceList.addEventListener('mousedown',e=>e.preventDefault());
+window.addEventListener('resize',placeChoices);
+window.addEventListener('scroll',e=>{if(opened&&e.target!==choiceList)placeChoices()},true);
+window.addEventListener('blur',closeChoices);
+
+function showView(chart){
+  closeChoices();
+  const side=root.dataset.layout==='side';
+  $('views').hidden=side;
+  $('form').hidden=$('history').hidden=!side&&chart;
+  $('chart-view').hidden=!side&&!chart;
+  $('show-chart').setAttribute('aria-pressed',String(chart));
+  $('show-records').setAttribute('aria-pressed',String(!chart));
+  const titleHost=side||chart?$('chart-view'):$('history');
+  titleHost.querySelector('.title-tools').append($('mask-switch'));
+  if(side||chart)draw();
+}
+function chooseLayout(layout){
+  root.dataset.layout=layout;
+  for(const button of document.querySelectorAll('[data-view]')){
+    button.setAttribute('aria-pressed',String(button.dataset.view===layout));
+  }
+  showView(false);
+}
+for(const button of document.querySelectorAll('[data-view]')){
+  button.onclick=()=>{
+    chooseLayout(button.dataset.view);
+    try{localStorage.setItem(layoutKey,root.dataset.layout)}catch{}
+  };
+}
+$('show-records').onclick=()=>showView(false);
+$('show-chart').onclick=()=>showView(true);
+const today=new Date(), localDay=new Date(today-today.getTimezoneOffset()*60000).toISOString().slice(0,10);
+const norm=s=>s.trim().toUpperCase(), formatPrice=v=>Number(v.toFixed(4)).toLocaleString('zh-CN',{minimumFractionDigits:2,maximumFractionDigits:4});
+function valid(r){return r && typeof r.stock==='string' && norm(r.stock) && r.stock.length<=40 && /^\d{4}-\d\d-\d\d$/.test(r.day) && Number.isFinite(Date.parse(r.day)) && new Date(r.day).toISOString().startsWith(r.day) && Number.isFinite(r.cost) && (r.qty===null || Number.isSafeInteger(r.qty)&&r.qty>=0) && typeof r.note==='string'}
+function parseRows(a){if(!Array.isArray(a)||!a.every(valid)||new Set(a.map(r=>norm(r.stock)+'|'+r.day)).size!==a.length)throw Error();return a.map(r=>({...r,stock:norm(r.stock)}))}
+let rows=[],blocked=false,editing=false,allRecords=[],visible=[],active=0,points=[];
+let favorites=[];
+let inspecting=false,reviewDay='';
+let groups=new Map(), colors=new Map(),reviewMarks=[];
+const chartThemes={
+  dark:{
+    lines:['#e7fa54','#88d6f7','#ff9987','#c3a3f6','#ffcb7c','#77dec5'],
+    add:'#ffb375',reduce:'#81baff',steady:'#acb6c3',grid:'#555960',axis:'#b1b4ad',baseline:'#8c958d',rail:'#638b9a',
+    review:'#9ddcfa',cursor:'#e1e3d8',point:'#1c1d20',extraLightness:70
+  }
+};
+function currentChartTheme(){
+  if(root.dataset.theme==='dark')return chartThemes.dark;
+  const style=getComputedStyle(root);
+  const color=token=>style.getPropertyValue(token).trim();
+  return {
+    lines:[color('--line-a'),color('--line-b'),'#526fab','#a04673','#788423','#8a6848'],
+    add:'#d77a32',reduce:'#397ac1',steady:'#64758a',grid:color('--soft')+'5c',axis:color('--soft'),baseline:color('--soft'),
+    rail:color('--field-line'),review:color('--review'),cursor:color('--ink'),
+    point:color('--panel'),extraLightness:38
+  };
+}
+let chartTheme=currentChartTheme();
+function stockColor(index){
+  return chartTheme.lines[index]||'hsl('+Math.round(index*137.5)%360+' 60% '+chartTheme.extraLightness+'%)';
+}
+function updateThemeButton(){
+  const dark=document.documentElement.dataset.theme==='dark';
+  $('theme-label').textContent=dark?'浅色':'深色';
+  $('theme-glyph').setAttribute('href',dark?'#symbol-sun':'#symbol-moon');
+  $('theme-switch').ariaLabel='切换到'+$('theme-label').textContent+'主题';
+  $('theme-switch').title=$('theme-switch').ariaLabel;
+}
+function setAppearance(theme,palette){
+  root.dataset.theme=theme;
+  root.dataset.palette=palette;
+  try{
+    localStorage.setItem(themeKey,theme);
+    localStorage.setItem(paletteKey,palette);
+  }catch{}
+  for(const option of document.querySelectorAll('button[data-skin]')){
+    option.setAttribute('aria-pressed',String(option.dataset.skin===palette));
+  }
+  chartTheme=currentChartTheme();
+  let i=0;
+  for(const stock of colors.keys())colors.set(stock,stockColor(i++));
+  updateLineColors();
+  for(const card of $('prices').children)card.style.setProperty('--stock-color',colors.get(card.dataset.stock));
+  updateThemeButton();
+  draw();
+}
+$('theme-switch').onclick=()=>setAppearance(root.dataset.theme==='dark'?'light':'dark',root.dataset.palette);
+function setCostColors(down){
+  root.dataset.costDown=down;
+  for(const option of $('cost-colors').children)option.setAttribute('aria-pressed',String(option.dataset.down===down));
+}
+setCostColors(root.dataset.costDown);
+for(const option of $('cost-colors').children)option.onclick=()=>{
+  setCostColors(option.dataset.down);
+  try{localStorage.setItem(costColorKey,option.dataset.down)}catch{}
+};
+function mountPalettes(host){
+  for(const [value,name] of Object.entries(paletteNames)){
+    const option=document.createElement('button');
+    option.type='button';
+    option.dataset.skin=value;
+    option.dataset.palette=value;
+    option.setAttribute('aria-pressed',String(value===root.dataset.palette));
+    option.append(document.createElement('i'),name);
+    option.onclick=()=>setAppearance('light',value);
+    host.append(option);
+  }
+}
+mountPalettes($('palette-options'));
+updateThemeButton();
+const qtyFormat=new Intl.NumberFormat('zh-CN');
+const hiddenAmount='**', hiddenStock='******';
+// Mask only formatted text. Calculations, chart geometry and backups use the original numbers.
+const price=value=>masked?hiddenAmount:formatPrice(value);
+const quantity=value=>masked?hiddenAmount:qtyFormat.format(value);
+const signedQuantity=value=>(!masked&&value>0?'+':'')+quantity(value);
+let holdingScale=null,holdingColor='',holdingPoints=[];
+function updateLineColors(){
+  if(groups.size!==1)return;
+  const cost=colors.get(visible[0].stock);
+  // Keep the secondary line muted, with a warm alternative for blue cost lines.
+  const ctx=$('canvas').getContext('2d');
+  ctx.fillStyle=cost;
+  const rgb=parseInt(ctx.fillStyle.slice(1),16);
+  const blue=(rgb&255)>(rgb>>16)+38 && (rgb&255)>((rgb>>8)&255)+16;
+  holdingColor=root.dataset.theme==='dark'?(blue?'#c4aa8e':'#92a7c4'):(blue?'#97734e':'#657fa3');
+  $('stock-summary').style.setProperty('--cost-line',cost);
+  $('stock-summary').style.setProperty('--qty-line',holdingColor);
+}
+function holdingRange(list){
+  let min=Infinity,max=-Infinity;
+  for(const row of list)if(row.shares!==null){
+    min=Math.min(min,row.shares);max=Math.max(max,row.shares);
+  }
+  if(!Number.isFinite(min))return null;
+  const pad=Math.max(1,(max-min)*.1,min===max?min*.05:0);
+  const lower=Math.max(0,min-pad),upper=max+pad;
+  const raw=(upper-lower)/3,power=10**Math.floor(Math.log10(raw));
+  const step=Math.max(1,Math.ceil(raw/power)*power);
+  // A flat cost series sits at mid-height. Keep unchanged holdings on a separate tick.
+  const start=Math.max(0,min===max?min-2*step:Math.floor((lower+upper-3*step)/2));
+  return {min:start,max:start+step*3,step};
+}
+function showDelta(target,delta,text,unit=""){
+  const value=document.createElement('span');
+  value.className=delta>0?'higher':delta<0?'lower':'';
+  if(masked){
+    const stars=document.createElement('span');
+    stars.className='delta-mask';
+    stars.textContent=hiddenAmount;
+    value.append(stars);
+  }else value.textContent=text;
+  if(unit)value.append(" "+unit);
+  markTrend(value,delta);
+  target.replaceChildren('区间变化 ',value);
+}
+function priceCards(){
+  const cards=[],single=groups.size===1;
+  $('stock-summary').hidden=!single;
+  $('multi-caption').hidden=groups.size<2;
+  holdingScale=single?holdingRange(visible):null;
+  $('canvas').ariaLabel='成本趋势。'+(holdingScale?'左轴每股成本，右轴持仓股数。按左右键查看同一天的两项数据。':'按左右键查看每股成本明细。');
+  if(single){
+    const first=visible[0],last=visible.at(-1);
+    updateStockHeading(last.stock);
+    $('as-of').replaceChildren(menuIcon('clock'),'截至 '+last.day);
+    $('last-cost').textContent=price(last.cost);
+    const costDelta=last.cost-first.cost;
+    if(visible.length===1)$('cost-delta').textContent='首条记录';
+    else showDelta($('cost-delta'),costDelta,signed(costDelta),'元/股');
+    $('holding-stat').classList.toggle('unknown',!holdingScale);
+    $('qty-label').textContent=holdingScale?'持仓股数 · 右轴':'持仓股数';
+    $('last-qty').textContent=holdingScale?quantity(last.shares):'未记录';
+    $('qty-unit').hidden=!holdingScale;
+    const qtyDelta=$('qty-delta');
+    if(!holdingScale)qtyDelta.textContent='填写股数后显示曲线';
+    else if(visible.length===1)qtyDelta.textContent='首条记录';
+    else if(first.shares===null)qtyDelta.textContent='期初股数未记录';
+    else{
+      const delta=last.shares-first.shares;
+      showDelta(qtyDelta,delta,signedQuantity(delta),'股');
+    }
+    $('prices').replaceChildren();
+    updateLineColors();
+    return;
+  }
+  for(const [stock,list] of groups){
+    const latest=list.at(-1),card=document.createElement('button');
+    card.type='button';card.className='price-card';card.dataset.stock=stock;
+    card.style.setProperty('--stock-color',colors.get(stock));
+    card.innerHTML='<strong></strong><b></b><small></small>';
+    card.firstChild.textContent=stockLabel(stock);
+    card.children[1].textContent=price(latest.cost)+' 元/股';
+    if(list.length>1){
+      const delta=latest.cost-list[0].cost;
+      showDelta(card.lastChild,delta,signed(delta));
+      card.lastChild.prepend(latest.day+' · ');
+    }else card.lastChild.textContent=latest.day+' · 首条记录';
+    card.onclick=()=>{if($('stocks').value!==stock){$('stocks').value=stock;$('stocks').dispatchEvent(new Event('change'))}};
+    cards.push(card);
+  }
+  $('prices').replaceChildren(...cards);
+}
+function parseState(raw){
+  const data=JSON.parse(raw);
+  if(Array.isArray(data)) return {rows:parseRows(data),favorites:[]};
+  if(data?.version!==2 || !Array.isArray(data.favorites) ||
+     !data.favorites.every(s=>typeof s==='string' && norm(s) && norm(s).length<=40)) throw Error();
+  return {rows:parseRows(data.rows),favorites:[...new Set(data.favorites.map(norm))]};
+}
+function loadState(){return parseState(localStorage.getItem(key)??'[]')}
+function saveState(state){
+  localStorage.setItem(key,JSON.stringify({version:2,...state}));
+  rows=state.rows;
+  favorites=state.favorites;
+}
+try{({rows,favorites}=loadState())}catch{blocked=true;$('status').textContent='无法读取本地数据，请检查浏览器存储权限或导入有效备份。'}
+function options(id,items,value){let e=$(id);e.replaceChildren(...items.map(([v,t])=>new Option(t,v)));if(items.some(([v])=>v===value))e.value=value}
+function series(s){
+  let qty=null,last=null;
+  return rows.filter(r=>r.stock===s).sort((a,b)=>a.day.localeCompare(b.day)).map(r=>{
+    const previous=qty;
+    qty=r.qty??qty;
+    const shareDiff=previous===null?null:qty-previous;
+    const diff=last===null?null:r.cost-last;
+    last=r.cost;
+    return {...r,shares:qty,diff,shareDiff,previousShares:previous};
+  });
+}
+function holdingChange(r){
+  if(r.shareDiff===0)return '持仓不变';
+  return r.shareDiff?(r.shareDiff>0?'加仓 ':'减仓 ')+quantity(Math.abs(r.shareDiff))+' 股':'';
+}
+function changeColor(r){
+  if(r.shareDiff===0)return chartTheme.steady;
+  return r.shareDiff>0?chartTheme.add:r.shareDiff<0?chartTheme.reduce:holdingColor;
+}
+function signed(n){return (!masked&&n>0?'+':'')+price(n)}
+// Each change belongs to the date of the newer entry, including across year boundaries.
+const calendar=$('calendar'),calGrid=$('cal-grid');
+let calMode='day',calMonth='',calDay='',calRows=[],calBasis='previous';
+function costTotals(list){
+  let down=0,up=0,count=0;
+  for(const row of list){
+    if(row.diff===null)continue;
+    const ticks=Math.round(row.diff*10000);
+    if(ticks<0)down-=ticks;
+    else up+=ticks;
+    count++;
+  }
+  return {down:down/10000,up:up/10000,net:(up-down)/10000,count};
+}
+function costTone(value){return value<0?'lower':value>0?'higher':''}
+function calText(tag,text){
+  const el=document.createElement(tag);
+  el.textContent=text;
+  return el;
+}
+function costGap(row,base){
+  return (Math.round(row.cost*10000)-Math.round(base.cost*10000))/10000;
+}
+function calDiff(label,value){
+  const line=calText('span',label);
+  line.className='cal-diff';
+  const amount=calText('strong',value===null?'—':signed(value));
+  amount.className=costTone(value);
+  line.append(amount);
+  return line;
+}
+function dayChanges(row,opening){
+  return {previous:row.diff===null?null:Math.round(row.diff*10000)/10000,
+    opening:costGap(row,opening),first:costGap(row,calRows[0])};
+}
+function calShareChange(current,base){
+  const diff=base==null?null:current-base;
+  const text=diff===null?'股数未知':diff===0?'持仓不变':signedQuantity(diff)+' 股';
+  const qty=calText('span',text);
+  qty.className='cal-share-diff '+costTone(diff);
+  return qty;
+}
+function dayShareBases(row,opening){
+  return {previous:row.previousShares,opening:opening.shares,first:calRows[0].shares};
+}
+function calDeltaCard(label,value){
+  const card=document.createElement('div');
+  card.className=costTone(value);
+  card.append(calText('small',label),calText('strong',value===null?'—':signed(value)),calText('small','元/股'));
+  return card;
+}
+function calSummary(list,daily,annual){
+  const first=calRows[0],last=list.at(-1),delta=last?costGap(last,first):null;
+  const opening=list[0];
+  calendar.querySelector('.cal-overview').classList.toggle('daily',daily);
+  $('cal-opening').hidden=$('cal-deltas').hidden=!daily;
+  $('cal-net').parentElement.hidden=daily;
+  $('cal-open-cost').textContent=opening?price(opening.cost):'—';
+  $('cal-open-date').textContent=opening?.day||'';
+  $('cal-deltas').replaceChildren(calDeltaCard('较月初',last?costGap(last,opening):null),calDeltaCard('较首次',delta));
+  const scope=annual?'全部':daily?'本月':'本年';
+  $('cal-first').textContent=first?price(first.cost):'—';
+  $('cal-start').textContent=first?.day||'';
+  $('cal-end-label').textContent=annual?'最新成本':scope+'末次成本';
+  $('cal-last').textContent=last?price(last.cost):'—';
+  $('cal-end').textContent=last?.day||'';
+  $('cal-net-label').textContent=delta===null?'较首次变化':delta<0?'较首次降低':delta>0?'较首次升高':'与首次持平';
+  $('cal-net').textContent=delta===null?'—':price(Math.abs(delta));
+  $('cal-net').className=costTone(delta);
+  const totals=costTotals(list);
+  $('cal-breakdown-label').textContent=scope+'逐笔升降明细';
+  $('cal-breakdown-text').textContent=totals.count?
+    '累计降低 '+price(totals.down)+' 元/股，累计升高 '+price(totals.up)+' 元/股，净变化 '+signed(totals.net)+' 元/股。每笔与上次成本比较，跨月、跨年接续计算。':
+    list.length?'只有首次记录，暂无上次成本可比较。':'这段时间没有记录';
+}
+function selectCalDay(row,opening){
+  calDay=row.day;
+  for(const cell of calGrid.querySelectorAll('[data-day]')){
+    cell.setAttribute('aria-pressed',String(cell.dataset.day===calDay));
+  }
+  const info=document.createElement('div');
+  info.append(calText('b',row.day),calText('span','成本 '+price(row.cost)+' 元/股'),
+    calText('span',row.shares===null?'股数未记录':'持仓 '+quantity(row.shares)+' 股'));
+  const comparisons=document.createElement('div');
+  const values=dayChanges(row,opening);
+  if(row.diff===null)comparisons.textContent='首笔成本基准';
+  else{
+    const bases=dayShareBases(row,opening);
+    comparisons.classList.toggle('cal-day-comparisons',row.shares!==null);
+    for(const [basis,label] of [['previous','较上次'],['opening','较月初'],['first','较首次']]){
+      const line=calDiff(label,values[basis]);
+      if(row.shares!==null)line.append(calShareChange(row.shares,bases[basis]));
+      comparisons.append(line);
+    }
+  }
+  $('cal-detail').replaceChildren(info,comparisons);
+  $('cal-detail').scrollTop=0;
+  if(row.note.trim())$('cal-detail').append(calText('p',row.note));
+}
+function calDrill(month,mode){
+  calMonth=month;
+  calMode=mode;
+  renderCalendar();
+  calendar.querySelector('[aria-pressed=true][data-cal]').focus({preventScroll:true});
+}
+function periodCard(cell,key,entries,change,annual,previousYear){
+  const last=entries?.at(-1);
+  const label=annual?key+' 年':Number(key.slice(-2))+' 月';
+  cell.textContent='';
+  const head=calText('span',label);
+  head.className='cal-card-head';
+  cell.append(head);
+  if(last){
+    const date=last.day.slice(5).replace('-','/');
+    head.append(calText('small','截至 '+date));
+    const costLabel=calText('b',price(last.cost));
+    const withShares=last.shares!==null;
+    let title=last.day+' · 末次成本 '+price(last.cost)+' 元/股 · '+entries.length+' 天记录';
+    if(withShares){
+      cell.classList.add('cal-with-shares');
+      const values=calText('span','');
+      values.className='cal-period-values';
+      const holding=calText('small','持仓 '+quantity(last.shares)+' 股');
+      holding.prepend(menuIcon('layers'));
+      values.append(costLabel,holding);
+      cell.append(values);
+      title+=' · '+holding.textContent;
+    }else cell.append(costLabel);
+    if(last===calRows[0]){
+      const flag=menuIcon('flag');
+      flag.setAttribute('class','cal-flag');
+      const origin=calText('span','首次成本');
+      origin.prepend(flag);
+      cell.append(origin);
+      cell.title=title+' · 首次成本';
+    }else{
+      cell.title=title;
+      const changes=calText('span','');
+      changes.className='cal-changes';
+      cell.append(changes);
+      const addChange=(name,value,base)=>{
+        const line=calDiff(name,value);
+        markTrend(line.querySelector('strong'),value);
+        changes.append(line);
+        cell.title+=' · '+name+' '+signed(value)+' 元/股';
+        if(withShares){
+          const qty=calShareChange(last.shares,base);
+          line.append(qty);
+          cell.title+=' · '+(base===null?'基准股数未记录':last.shares===base?'持仓不变':'持仓 '+qty.textContent);
+        }
+      };
+      if(annual){
+        if(previousYear)addChange('较去年',costGap(last,previousYear),previousYear.shares);
+      }else if(entries[0]!==calRows[0]){
+        addChange('较上月',change,entries[0].previousShares);
+      }
+      // Show only the period comparison when it already uses the first record.
+      const comparedToFirst=annual?previousYear===calRows[0]:entries[0]===calRows[1];
+      if(!comparedToFirst)
+        addChange('较首次',costGap(last,calRows[0]),calRows[0].shares);
+    }
+    if(annual){
+      const meta=calText('small','');
+      meta.className='cal-year-meta';
+      if(entries.length>1){
+        const opening=entries[0];
+        const day='年度首笔 '+opening.day.slice(5).replace('-','/');
+        const cost=price(opening.cost)+' 元/股';
+        meta.append(calText('span',day),calText('span',cost));
+        cell.title+=' · '+day+' · '+cost;
+        if(withShares){
+          const shares=opening.shares===null?'股数未记录':quantity(opening.shares)+' 股';
+          meta.append(calText('span',shares));
+          cell.title+=' · '+shares;
+        }
+      }
+      meta.append(calText('span',entries.length+' 天记录'));
+      cell.append(meta);
+    }
+    cell.setAttribute('aria-label',cell.title);
+  }else{
+    cell.classList.add('cal-vacant');
+    cell.append(calText('b','暂无记录'),calText('span','查看月份'));
+  }
+  cell.onclick=()=>calDrill(annual?(last?last.day.slice(0,7):key+'-01'):key,annual?'month':'day');
+}
+function renderCalendar(){
+  const daily=calMode==='day',annual=calMode==='year';
+  const year=calMonth.slice(0,4),month=Number(calMonth.slice(5));
+  const period=annual?'':daily?calMonth:year;
+  const list=calRows.filter(row=>row.day.startsWith(period));
+  for(const btn of calendar.querySelectorAll('[data-cal]'))btn.setAttribute('aria-pressed',String(btn.dataset.cal===calMode));
+  $('cal-caption').textContent=annual?'全部年份':year+' 年'+(daily?' '+month+' 月':'');
+  $('cal-prev').hidden=$('cal-next').hidden=annual;
+  $('cal-prev').ariaLabel=daily?'上个月':'上一年';
+  $('cal-next').ariaLabel=daily?'下个月':'下一年';
+  $('cal-prev').disabled=daily?calMonth==='0001-01':year==='0001';
+  $('cal-next').disabled=daily?calMonth==='9999-12':year==='9999';
+  calSummary(list,daily,annual);
+  for(const button of $('cal-compare').children)button.setAttribute('aria-pressed',String(button.dataset.basis===calBasis));
+  $('cal-legend').hidden=!daily;
+  const basisLabel=$('cal-compare').querySelector('[aria-pressed=true]').textContent;
+  const dayShares=daily&&list.some(row=>row.shares!==null);
+  $('cal-count').textContent=(dayShares?'成本（元/股） · 持仓（股）':daily?'每日变化（元/股）':'末次成本（元/股）')+' · '+list.length+' 天记录';
+  $('cal-detail').replaceChildren();
+  calGrid.replaceChildren();
+  calGrid.dataset.mode=calMode;
+  const buckets=new Map();
+  for(const row of list){
+    const key=row.day.slice(0,daily?10:annual?4:7);
+    if(!buckets.has(key))buckets.set(key,[]);
+    buckets.get(key).push(row);
+  }
+  const changes=new Map();
+  let peak=0;
+  for(const [key,entries] of buckets){
+    const last=entries.at(-1);
+    if(last===calRows[0])continue;
+    const change=daily?dayChanges(last,list[0])[calBasis]:costTotals(entries).net;
+    peak=Math.max(peak,Math.abs(change));
+    changes.set(key,change);
+  }
+  let keys;
+  if(daily){
+    for(const weekday of '一二三四五六日'){
+      const label=calText('span','周'+weekday);
+      label.className='cal-weekday';
+      calGrid.append(label);
+    }
+    const start=new Date(period+'-01T00:00:00Z');
+    const end=new Date(start);
+    end.setUTCMonth(end.getUTCMonth()+1,0);
+    keys=Array.from({length:end.getUTCDate()},(_,i)=>period+'-'+String(i+1).padStart(2,'0'));
+  }else if(annual){
+    const now=new Date().getFullYear();
+    keys=[...new Set([...buckets.keys(),String(now),String(now+1)])].sort();
+  }else keys=Array.from({length:12},(_,i)=>year+'-'+String(i+1).padStart(2,'0'));
+  for(const key of keys){
+    const cell=document.createElement('button'),entries=buckets.get(key);
+    cell.type='button';
+    cell.className='cal-cell';
+    calGrid.append(cell);
+    if(!entries){
+      if(annual){periodCard(cell,key,null,null,true);continue}
+      cell.disabled=true;
+    }
+    if(entries){
+      const delta=changes.get(key);
+      if(delta===undefined)cell.classList.add('cal-origin');
+      else if(delta){
+        cell.classList.add(costTone(delta));
+        cell.style.setProperty('--weight',Math.round(7+13*Math.sqrt(Math.abs(delta)/peak))+'%');
+      }
+      if(!daily){
+        const previousYear=annual?buckets.get(String(Number(key)-1).padStart(4,'0'))?.at(-1):null;
+        periodCard(cell,key,entries,delta,annual,previousYear);
+        continue;
+      }
+    }
+    const number=Number(key.slice(-2));
+    cell.append(calText('span',daily?number:number+' 月'));
+    if(daily&&number===1)cell.style.gridColumnStart=(new Date(key+'T00:00:00Z').getUTCDay()+6)%7+1;
+    if(!entries)continue;
+    const row=entries[0],origin=row===calRows[0];
+    const text=origin?price(row.cost):signed(changes.get(key));
+    cell.style.setProperty('--digits',Math.max(5,text.length));
+    cell.append(calText('b',text));
+    if(origin){
+      const flag=menuIcon('flag');
+      flag.setAttribute('class','cal-flag');
+      cell.append(flag);
+    }
+    cell.title=key+' · '+(origin?'首次成本':basisLabel)+' '+text+' 元/股';
+    if(row.shares!==null){
+      const base=dayShareBases(row,list[0])[calBasis];
+      const qty=origin?calText('span',quantity(row.shares)+' 股'):calShareChange(row.shares,base);
+      cell.title+=' · '+(origin?'持仓 '+qty.textContent:base===null?'基准股数未记录':row.shares===base?'持仓不变':'持仓变化 '+qty.textContent);
+      const full=qty.textContent;
+      const compact=origin?(masked?hiddenAmount:String(row.shares)):base===null?'—':row.shares===base?'持平':full.replace(/,| 股/g,'');
+      qty.classList.add('cal-day-qty');
+      qty.replaceChildren(calText('span',full),calText('span',compact));
+      qty.style.setProperty('--qty-digits',Math.max(5,compact.length));
+      cell.append(qty);
+    }
+    cell.dataset.day=key;
+    if(row.note.trim()){
+      cell.classList.add('has-note');
+      cell.title+=' · 有复盘';
+    }
+    cell.onclick=()=>{
+      selectCalDay(row,list[0]);
+      $('cal-detail').scrollIntoView({block:'nearest'});
+    };
+    cell.setAttribute('aria-label',cell.title);
+  }
+  if(!list.length&&!annual)$('cal-detail').textContent='这段时间没有记录';
+  else if(daily)selectCalDay(list.find(r=>r.day===calDay)||list.at(-1),list[0]);
+  calendar.scrollTop=0;
+}
+for(const button of $('cal-compare').children){
+  button.onclick=()=>{calBasis=button.dataset.basis;renderCalendar()};
+}
+function shiftCalendar(step){
+  const delta=calMode==='day'?step:12*step;
+  const date=new Date(calMonth+'-01T00:00:00Z');
+  date.setUTCMonth(date.getUTCMonth()+delta);
+  calMonth=date.toISOString().slice(0,7);
+  renderCalendar();
+}
+$('cal-prev').onclick=()=>shiftCalendar(-1);
+$('cal-next').onclick=()=>shiftCalendar(1);
+for(const btn of calendar.querySelectorAll('[data-cal]')){
+  btn.onclick=()=>{calMode=btn.dataset.cal;renderCalendar()};
+}
+$('cal-stock').onchange=()=>{
+  calRows=series($('cal-stock').value);
+  calDay='';
+  renderCalendar();
+};
+$('open-calendar').onclick=()=>{
+  closeChoices();
+  const stock=$('stocks').value||visible.at(-1)?.stock||[...colors.keys()][0];
+  options('cal-stock',[...colors.keys()].map(s=>[s,stockLabel(s,colors.size>1)]),stock);
+  $('cal-stock').disabled=!stock;
+  syncMenus();
+  calRows=stock?series(stock):[];
+  const last=visible.at(-1)?.day||calRows.at(-1)?.day||localDay;
+  calDay=last;
+  calMonth=recentRanges.has($('month').value)?last.slice(0,7):
+    ($('year').value||last.slice(0,4))+'-'+($('month').value||last.slice(5,7));
+  calMode='day';
+  calBasis='previous';
+  $('cal-breakdown').open=false;
+  renderCalendar();
+  calendar.showModal();
+};
+$('cal-close').onclick=()=>calendar.close();
+calendar.onclose=()=>{
+  if(calendar.open)return;
+  if(opened?.select.id==='cal-stock')closeChoices();
+  if(choiceList.parentElement===calendar)document.body.append(choiceList);
+};
+function hint(){updateLabels();lookup([norm($('stock').value)]);updateHoldingHint()}
+function updateHoldingHint(){const prior=series(norm($('stock').value)).filter(r=>r.day<$('day').value).at(-1);$('hint').textContent=prior?.shares!=null?'留空沿用 '+(masked?hiddenAmount:prior.shares)+' 股。':'首次可留空，股数将显示为未记录。'}
+const cacheKey='stock-journal.names.v1';
+let nameCache={};
+try { nameCache=JSON.parse(localStorage.getItem(cacheKey))||{} } catch {}
+const checked=new Set();
+function codeFor(value){
+  const m=/^(?:(SH|SZ|BJ)[.:]?)?(\d{6})(?:\.(SH|SZ|BJ))?$/.exec(value);
+  if(!m)return '';
+  const code=m[2];
+  const exchange=m[1]||m[3]||(/^6/.test(code)?'SH':/^[03]/.test(code)?'SZ':/^(?:[48]|92)/.test(code)?'BJ':'');
+  return exchange?exchange.toLowerCase()+code:'';
+}
+const maskKey='stock-journal.mask.v1';
+let masked=false;
+try{masked=localStorage.getItem(maskKey)==='true'}catch{}
+const aliases=new Map();
+function maskedLabel(value,numbered=groups.size>1){
+  if(!numbered)return hiddenStock;
+  if(!aliases.has(value))aliases.set(value,'*** '+String(aliases.size+1).padStart(2,'0'));
+  return aliases.get(value);
+}
+function updateMask(){
+  root.dataset.mask=String(masked);
+  $('mask-switch').setAttribute('aria-pressed',String(masked));
+  $('mask-switch').title=masked?'显示股票、成本和持仓':'隐藏股票、成本和持仓';
+  $('mask-switch').setAttribute('aria-label',$('mask-switch').title);
+  $('mask-glyph').setAttribute('href',masked?'#symbol-eye-off':'#symbol-eye');
+  if(masked)$('stock').removeAttribute('list');
+  else $('stock').setAttribute('list','names');
+}
+$('mask-switch').onclick=()=>{
+  masked=!masked;
+  try{localStorage.setItem(maskKey,String(masked))}catch{}
+  updateMask();
+  priceCards();
+  updateLabels();
+  updateHoldingHint();
+  const entries=$('records').querySelectorAll('.entry');
+  entries.forEach((entry,i)=>updateEntry(entry,allRecords[allRecords.length-1-i]));
+  draw();
+};
+updateMask();
+function stockLabel(value,numbered){
+  if(masked)return maskedLabel(value,numbered);
+  const name=nameCache[codeFor(value)]?.name;
+  return name?value+' · '+name:value;
+}
+function setStockIdentity(stock,code,title,numbered){
+  const name=!masked&&nameCache[codeFor(stock)]?.name;
+  code.hidden=!name;
+  code.textContent=name?stock:'';
+  title.textContent=masked?maskedLabel(stock,numbered):name||stock;
+}
+function updateStockHeading(stock){
+  setStockIdentity(stock,$('stock-code'),$('stock-heading'));
+}
+function updateRecordIdentity(identity){
+  setStockIdentity(identity.dataset.symbol,identity.querySelector('.record-code'),identity.querySelector('strong'),colors.size>1);
+}
+function updateLabels(){
+  for(const id of ['pick','stocks','names','cal-stock']){
+    const choices=Array.from($(id).options).filter(opt=>opt.value);
+    for(const opt of choices){
+      opt.textContent=stockLabel(opt.value,choices.length>1);
+    }
+  }
+  if(groups.size===1)updateStockHeading(visible[0].stock);
+  for(const card of $('prices').children)card.firstChild.textContent=stockLabel(card.dataset.stock);
+  const symbol=codeFor(norm($('stock').value));
+  const value=norm($('stock').value);
+  $('stock-overlay').hidden=!masked||!value;
+  $('stock-overlay').textContent=masked&&value?(groups.size>1&&aliases.get(value)||hiddenStock):'';
+  $('stock-name').textContent=masked?'':nameCache[symbol]?.name||'';
+  syncMenus();
+}
+async function lookup(values){
+  const symbols=[...new Set(values.map(codeFor).filter(Boolean))].filter(s=>!checked.has(s)&&!(Date.now()-nameCache[s]?.time<86400000));
+  for(const s of symbols)checked.add(s);
+  for(let i=0;i<symbols.length;i+=60){
+    const batch=symbols.slice(i,i+60);
+    try{
+      const res=await fetch('https://qt.gtimg.cn/q='+batch.join(','),{credentials:'omit',referrerPolicy:'no-referrer',signal:AbortSignal.timeout(6500)});
+      if(!res.ok)throw Error();
+      const quotes=new TextDecoder('gbk').decode(await res.arrayBuffer());
+      for(const match of quotes.matchAll(/v_((?:sh|sz|bj)\d{6})="[^"~]*~([^"~]{1,40})~(\d{6})~/g)){
+        if(batch.includes(match[1])&&match[1].slice(2)===match[3])
+          nameCache[match[1]]={name:match[2],time:Date.now()};
+      }
+      try{localStorage.setItem(cacheKey,JSON.stringify(nameCache))}catch{}
+    }catch{/* Offline entry remains available. */}
+    updateLabels();
+    for(const identity of $('records').querySelectorAll('.record-id'))updateRecordIdentity(identity);
+    const current=codeFor(norm($('stock').value));
+    if(batch.includes(current)&&!nameCache[current])$('stock-name').textContent='暂未查到股票名称，可直接按代码记录。';
+  }
+}
+// The range ends at the latest entry for the selected stock(s), before filtering by date.
+const recentRanges=new Map([1,3,6,12].map(months=>['recent-'+months,months]));
+const monthChoices=[
+  ...Array.from(recentRanges,([key,n])=>[key,n===12?'近 1 年':'近 '+n+' 个月']),
+  ['','全部月份'],
+  ...Array.from({length:12},(_,i)=>[String(i+1).padStart(2,'0'),(i+1)+' 月'])
+];
+function rangeStart(end,months){
+  // ISO dates stay in UTC. Clamp March 31 to February 28/29 instead of rolling into March.
+  const date=new Date(end+'T00:00:00Z');
+  const day=date.getUTCDate();
+  date.setUTCMonth(date.getUTCMonth()-months+1,0);
+  date.setUTCDate(Math.min(day,date.getUTCDate()));
+  return date.toISOString().slice(0,10);
+}
+function render(stock=$('stocks').value,y=$('year').value,m=$('month').value){
+const names=[...new Set(rows.map(r=>r.stock))].sort();options('stocks',[['','全部股票'],...names.map(x=>[x,x])],stock);
+colors=new Map(names.map((name,i)=>[name,stockColor(i)]));
+const choices=[...new Set([...favorites,...names])];
+options('pick',[['','常用股票'],...choices.map(x=>[x,x])],'');
+const manageOption=new Option('管理常用股票…','');
+manageOption.dataset.action='manage';
+$('pick').append(manageOption);
+$('pick').disabled=editing;
+$('names').replaceChildren(...[...new Set([...favorites,...names])].map(x=>new Option(x,x)));
+// History and sharing always use the complete journal, including inherited quantities.
+allRecords=names.flatMap(series).sort((a,b)=>a.day.localeCompare(b.day)||a.stock.localeCompare(b.stock));
+renderTrend(y,m);
+renderHistory();
+hint();
+lookup(choices);
+}
+function renderTrend(y=$('year').value,m=$('month').value){
+inspecting=false;reviewDay='';
+const selected=$('stocks').value;
+const all=selected?allRecords.filter(r=>r.stock===selected):allRecords;
+const months=recentRanges.get(m);
+const end=all.at(-1)?.day;
+options('year',[['','全部年份'],...[...new Set(all.map(r=>r.day.slice(0,4)))].reverse().map(s=>[s,s+' 年'])],months?'':y);
+options('month',monthChoices,m);
+$('month').dataset.end=end||'';
+if(months&&end){
+  const start=rangeStart(end,months);
+  visible=all.filter(r=>r.day>=start);
+}else{
+  visible=all.filter(r=>r.day.startsWith($('year').value)&&(!m||r.day.slice(5,7)===m));
+}
+active=visible.length-1;
+groups=new Map();
+for(const r of visible){
+  if(!groups.has(r.stock))groups.set(r.stock,[]);
+  groups.get(r.stock).push(r);
+}
+priceCards();
+syncMenus();
+draw();
+}
+function renderHistory(){
+$('count').textContent=allRecords.length+' 条记录';
+$('records').replaceChildren();
+if(!rows.length&&!blocked){
+  const empty=document.createElement('div');
+  empty.className='first-import';
+  empty.innerHTML='<span>此浏览器还没有记录</span><button type="button">从分享链接导入</button>';
+  empty.querySelector('button').onclick=openImport;
+  $('records').append(empty);
+}
+for(const row of [...allRecords].reverse()){
+  const entry=document.createElement('article');
+  entry.className='entry';
+  entry.innerHTML='<div class="record-id"><span class="record-code" hidden></span><strong></strong><time><span></span><span></span></time></div><div class="record-cost"><b></b><small></small></div><button type="button">编辑</button><p></p>';
+  updateEntry(entry,row);
+  entry.querySelector('p').textContent=row.note;
+  entry.querySelector('button').prepend(menuIcon('pen'));
+  entry.querySelector('button').onclick=()=>edit(row);
+  $('records').append(entry);
+}
+}
+function updateEntry(entry,row){
+  const identity=entry.querySelector('.record-id');
+  identity.dataset.symbol=row.stock;
+  updateRecordIdentity(identity);
+  const time=identity.querySelector('time');
+  time.dateTime=row.day;
+  time.firstElementChild.textContent=row.day;
+  time.lastElementChild.textContent=shares(row).replace(' 股','\u00a0股');
+  entry.querySelector('b').textContent=price(row.cost)+' 元/股';
+  const change=entry.querySelector('small');
+  change.className=row.diff<0?'lower':row.diff>0?'higher':'';
+  if(row.diff===null)change.textContent='首条记录';
+  else if(row.diff===0)change.textContent='与上次持平';
+  else change.textContent=(row.diff<0?'比上次低 ':'比上次高 ')+price(Math.abs(row.diff))+' 元/股';
+}
+function shares(r){return r.shares===null?'股数未记录':(masked?hiddenAmount:r.shares)+' 股'}
+function showChartTip(row,single,x,y,w,h){
+  const tip=$('tip'),change=$('tip-change');
+  $('tip-date').textContent=(single?'':stockLabel(row.stock)+' · ')+row.day;
+  $('tip-cost').textContent=price(row.cost);
+  $('tip-qty').textContent=row.shares===null?'股数未记录':'持仓 '+quantity(row.shares)+' 股';
+  change.textContent=single?holdingChange(row):'';
+  change.hidden=!change.textContent;
+  if(!change.hidden)change.style.setProperty('--marker',changeColor(row));
+  const gap=12;
+  tip.style.maxWidth=Math.floor(Math.min(260,Math.max(x,w-x)-gap))+'px';
+  tip.hidden=false;
+  tip.style.left=(x+gap+tip.offsetWidth<=w?x+gap:Math.max(0,x-tip.offsetWidth-gap))+'px';
+  tip.style.top=Math.max(0,Math.min(h-tip.offsetHeight,y-tip.offsetHeight/2))+'px';
+}
+function draw(){
+  const c=$('canvas'),w=c.clientWidth,h=c.clientHeight;
+  if(!w)return;
+  const d=devicePixelRatio||1;
+  c.width=w*d;c.height=h*d;
+  const g=c.getContext('2d');
+  g.scale(d,d);
+  g.font='11px Menlo, Consolas, monospace';
+  let lo=Infinity,hi=-Infinity;
+  for(const r of visible){lo=Math.min(lo,r.cost);hi=Math.max(hi,r.cost)}
+  const pad=lo===hi?Math.max(Math.abs(lo)*.01,.01):Math.max((hi-lo)*.12,.0001);
+  lo-=pad;hi+=pad;
+  const left=visible.length?Math.max(42,g.measureText(formatPrice(lo)).width+12,g.measureText(formatPrice(hi)).width+12):8;
+  const single=groups.size===1,scale=holdingScale;
+  const right=w-(scale?Math.max(36,g.measureText(qtyFormat.format(scale.max)).width+12):8);
+  const top=12,bottom=h-58;
+  const qtyY=n=>top+(scale.max-n)/(scale.max-scale.min)*(bottom-top);
+  for(let i=0;i<4;i++){
+    const y=top+i*(bottom-top)/3;
+    const gridY=(Math.round(y*d-d/2)+d/2)/d;
+    g.strokeStyle=chartTheme.grid;g.lineWidth=1;g.setLineDash([4,5]);
+    g.beginPath();g.moveTo(left,gridY);g.lineTo(right,gridY);g.stroke();
+    if(visible.length){
+      g.fillStyle=scale?colors.get(visible[0].stock):chartTheme.axis;
+      g.fillText(price(hi-(hi-lo)*i/3),0,y+4);
+    }
+    if(scale){
+      g.textAlign='right';g.fillStyle=holdingColor;
+      g.fillText(quantity(scale.max-i*scale.step),w,y+4);
+      g.textAlign='left';
+    }
+  }
+  $('tip').hidden=true;
+  points=[];holdingPoints=[];reviewMarks=[];
+  $('empty').textContent=visible.length?'':rows.length?'所选时段暂无记录':'保存第一条记录，查看成本趋势';
+  if(!visible.length){$('detail').textContent='按记录日期展示每股成本';return}
+  const start=Date.parse(visible[0].day),span=Date.parse(visible.at(-1).day)-start;
+  points=visible.map(r=>[span?left+(Date.parse(r.day)-start)/span*(right-left):(left+right)/2,top+(hi-r.cost)/(hi-lo)*(bottom-top)]);
+  if(scale){
+    // Smooth only the visual guide. The cursor still reads recorded values.
+    holdingPoints=visible.map((row,i)=>row.shares===null?null:[points[i][0],qtyY(row.shares)]);
+    const slope=(a,b)=>a&&b&&b[0]>a[0]?(b[1]-a[1])/(b[0]-a[0]):0;
+    const tangents=holdingPoints.map((p,i)=>{
+      const a=slope(holdingPoints[i-1],p),b=slope(p,holdingPoints[i+1]);
+      return a*b>0?2*a*b/(a+b):0;
+    });
+    g.save();g.strokeStyle=holdingColor;g.globalAlpha=.72;
+    g.lineWidth=2.1;g.lineCap='round';g.setLineDash([.01,4.99]);
+    g.beginPath();
+    holdingPoints.forEach((p,i)=>{
+      if(!p)return;
+      const prev=holdingPoints[i-1],[x,y]=p;
+      if(!prev){g.moveTo(x,y);return}
+      const dx=(x-prev[0])/3;
+      g.bezierCurveTo(prev[0]+dx,prev[1]+dx*tangents[i-1],x-dx,y-dx*tangents[i],x,y);
+    });
+    g.stroke();
+    if(holdingPoints.filter(Boolean).length===1){
+      const [x,y]=holdingPoints.find(Boolean);
+      g.beginPath();g.arc(x,y,1.8,0,Math.PI*2);g.fillStyle=holdingColor;g.fill();
+    }
+    g.restore();
+  }else if($('stocks').value){
+    g.save();g.setLineDash([5,4]);g.strokeStyle=chartTheme.baseline;g.lineWidth=1;
+    g.beginPath();g.moveTo(left,points[0][1]);g.lineTo(right,points[0][1]);g.stroke();
+    g.fillStyle=chartTheme.axis;g.fillText('首笔',right-29,points[0][1]-5);g.restore();
+  }
+  const paths=new Map();
+  g.setLineDash([]);g.lineWidth=2.3;g.lineJoin='round';
+  visible.forEach((row,i)=>{
+    const [x,y]=points[i];
+    if(!paths.has(row.stock)){
+      const path=new Path2D();path.moveTo(x,y);paths.set(row.stock,path);
+    }else paths.get(row.stock).lineTo(x,y);
+    g.beginPath();g.arc(x,y,2.8,0,2*Math.PI);g.fillStyle=colors.get(row.stock);g.fill();
+  });
+  for(const [stock,path] of paths){g.strokeStyle=colors.get(stock);g.stroke(path)}
+  // Zero is a known unchanged holding. Only a missing comparison skips the marker.
+  if(scale){
+    g.save();g.setLineDash([]);g.strokeStyle=chartTheme.point;g.lineWidth=.7;
+    holdingPoints.forEach((p,i)=>{
+      if(!p||visible[i].shareDiff===null)return;
+      g.beginPath();g.arc(p[0],p[1],2.1,0,Math.PI*2);
+      g.fillStyle=changeColor(visible[i]);g.fill();g.stroke();
+    });
+    g.restore();
+  }
+  const railY=h-30;
+  g.strokeStyle=chartTheme.rail;g.lineWidth=1;g.beginPath();g.moveTo(left,railY);g.lineTo(right,railY);g.stroke();
+  g.fillStyle=chartTheme.review;g.fillText('复盘线',0,railY+4);
+  const dates=new Set();
+  visible.forEach((row,i)=>{
+    if(!row.note.trim()||dates.has(row.day))return;
+    dates.add(row.day);
+    const px=points[i][0];
+    reviewMarks.push({x:px,y:railY,i});
+    g.beginPath();g.arc(px,railY,reviewDay===row.day?6:4,0,Math.PI*2);g.fillStyle=chartTheme.review;g.fill();
+  });
+  const [x,y]=points[active];
+  if(inspecting){
+    g.save();g.setLineDash([3,3]);g.strokeStyle=chartTheme.cursor;g.lineWidth=1;
+    g.beginPath();g.moveTo(x,top);g.lineTo(x,bottom);g.stroke();g.restore();
+    showChartTip(visible[active],single,x,y,w,h);
+  }
+  if(inspecting&&holdingPoints[active]){
+    const q=holdingPoints[active][1];
+    g.beginPath();g.arc(x,q,2.2,0,Math.PI*2);g.fillStyle=chartTheme.point;g.fill();
+    g.strokeStyle=changeColor(visible[active]);g.lineWidth=1.2;g.stroke();
+  }
+  g.beginPath();g.arc(x,y,4,0,Math.PI*2);g.fillStyle=chartTheme.point;g.fill();
+  g.strokeStyle=colors.get(visible[active].stock);g.lineWidth=2;g.stroke();
+  g.fillStyle=chartTheme.axis;
+  if(span){
+    const narrow=right-left<g.measureText('0000-00-00').width*2+8;
+    g.fillText(visible[0].day,narrow?0:left,h-5);
+    g.textAlign='right';g.fillText(visible.at(-1).day,narrow?w:right,h-5);
+  }
+  else{g.textAlign='center';g.fillText(visible[0].day,x,h-5)}
+  const r=visible[active];
+  const selectedRows=reviewDay?visible.filter(row=>row.day===reviewDay&&row.note.trim()):[r];
+  $('detail').textContent=selectedRows.map(row=>(single?'':stockLabel(row.stock)+' · ')+row.day+'　'+price(row.cost)+' 元/股 · '+shares(row)+(single&&row.shareDiff!==null?(w<360?'\n':' · ')+holdingChange(row):'')+(row.note?'\n'+row.note:'')).join('\n\n');
+}
+function inspectPoint(event){
+  if(!points.length)return;
+  const rect=$('canvas').getBoundingClientRect(),x=event.clientX-rect.left,y=event.clientY-rect.top;
+  const rail=reviewMarks.length&&Math.abs(y-reviewMarks[0].y)<=12;
+  let index,day='';
+  if(rail){
+    const nearest=reviewMarks.reduce((a,b)=>Math.abs(a.x-x)<=Math.abs(b.x-x)?a:b);
+    index=nearest.i;day=visible[index].day;
+  }else{
+    const distance=groups.size===1?p=>Math.abs(p[0]-x):p=>Math.hypot(p[0]-x,p[1]-y);
+    index=points.reduce((best,p,i)=>distance(p)<distance(points[best])?i:best,0);
+  }
+  if(inspecting&&active===index&&reviewDay===day)return;
+  reviewDay=day;
+  inspecting=true;
+  active=index;
+  draw();
+}
+$('canvas').onpointerdown=e=>{
+  if(e.pointerType!=='mouse')$('canvas').setPointerCapture(e.pointerId);
+  inspectPoint(e);
+};
+$('canvas').onpointermove=inspectPoint;
+function hideTip(){if(inspecting){inspecting=false;draw()}}
+$('canvas').onpointerleave=e=>{if(e.pointerType==='mouse')hideTip()};
+$('canvas').onpointercancel=hideTip;
+$('canvas').onblur=hideTip;
+$('canvas').onkeydown=e=>{if(visible.length&&['ArrowLeft','ArrowRight'].includes(e.key)){e.preventDefault();reviewDay='';inspecting=true;active=Math.max(0,Math.min(visible.length-1,active+(e.key==='ArrowLeft'?-1:1)));draw()}};
+function mode(on){editing=on;$('pick').disabled=on;$('pick-trigger').disabled=on;$('stock').readOnly=$('day').readOnly=on;$('cancel').hidden=!on;$('heading').textContent=on?'编辑记录':'写下今日记录'}
+function reset(s){mode(false);$('form').reset();$('day').value=localDay;$('stock').value=s;hint()}
+function edit(r){$('form').scrollIntoView({block:'nearest'});mode(true);for(let id of ['stock','day','cost','qty','note'])$(id).value=r[id]??'';$('status').textContent='';hint();$('cost').focus()}
+$('add-record').onclick=()=>{
+  if(editing){
+    const original=rows.find(r=>r.stock===$('stock').value&&r.day===$('day').value);
+    const changed=!original||['cost','qty','note'].some(id=>$(id).value!==String(original[id]??''));
+    if(changed&&!confirm('放弃尚未保存的编辑，改为新增记录？'))return;
+    reset($('stocks').value);
+    $('status').textContent='';
+  }
+  if($('form').hidden)showView(false);
+  $('form').scrollTop=0;
+  $('stock').focus({preventScroll:true});
+  $('form').scrollIntoView({block:'start'});
+};
+$('cancel').onclick=()=>reset($('stocks').value);
+$('pick').onchange=()=>{
+  if($('pick').selectedOptions[0]?.dataset.action==='manage'){
+    $('pick').selectedIndex=0;
+    $('settings').click();
+    return;
+  }
+  if(!$('pick').value)return;
+  $('stock').value=$('pick').value;
+  $('pick').value='';
+  hint();
+};
+$('settings').onclick=()=>{
+  $('stock-list').value=masked?'':favorites.join('\n');
+  const listField=$('stock-list').closest('label');
+  listField.hidden=listField.nextElementSibling.hidden=masked;
+  $('settings-form').querySelector('.primary').hidden=masked;
+  $('settings-status').textContent=masked?'股票列表已隐藏。请先点击眼睛图标显示名称，再编辑常用股票。':'';
+  $('dialog').showModal();
+};
+$('dismiss').onclick=()=>$('dialog').close();
+$('settings-form').onsubmit=e=>{
+  e.preventDefault();
+  if(masked)return;
+  const list=[...new Set($('stock-list').value.split(/[\n,，]/).map(norm).filter(Boolean))];
+  if(list.some(s=>s.length>40)){
+    $('settings-status').textContent='每个股票代码或名称最多 40 个字符。';
+    return;
+  }
+  try{
+    saveState({...loadState(),favorites:list});
+    render();
+    $('dialog').close();
+    $('status').textContent='常用股票列表已保存。';
+  }catch{$('settings-status').textContent='保存失败，请检查本地数据和存储权限。'}
+};
+$('form').onsubmit=e=>{e.preventDefault();if(blocked)return;let r={stock:norm($('stock').value),day:$('day').value,cost:$('cost').valueAsNumber,qty:$('qty').value===''?null:$('qty').valueAsNumber,note:$('note').value.trim()};if(!valid(r)){$('status').textContent='请检查股票、日期及数值。';return}try{let state=loadState(),a=state.rows,i=a.findIndex(x=>x.stock===r.stock&&x.day===r.day);if(i>=0&&!editing&&!confirm('该股票当天已有记录，替换这条记录？'))return;if(i<0)a.push(r);else a[i]=r;saveState(state);reset(r.stock);
+const month=$('month').value;
+const nextMonth=month&&!recentRanges.has(month)?r.day.slice(5,7):month;
+render($('stocks').value?r.stock:'',$('year').value?r.day.slice(0,4):'',nextMonth);
+$('status').textContent='已保存 '+r.day+' 的记录。'+(visible.some(row=>row.day===r.day&&row.stock===r.stock)?'':'该记录在成本趋势的筛选范围外。')}catch{$('status').textContent='保存失败，请检查浏览器存储空间与权限。'}};
+$('stocks').onchange=$('month').onchange=()=>renderTrend();
+$('year').onchange=()=>{
+  if(recentRanges.has($('month').value))$('month').value='';
+  renderTrend();
+};
+$('stock').oninput=$('day').oninput=hint;
+$('backup').onclick=()=>{if(blocked)return;let a=document.createElement('a'),url=URL.createObjectURL(new Blob([JSON.stringify({version:2,rows,favorites},null,2)],{type:'application/json'}));a.href=url;a.download='stock-journal-'+localDay+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000)};
+$('restore').onclick=()=>{$('dialog').close();$('file').click()};$('file').onchange=async e=>{let f=e.target.files[0];if(!f)return;try{let raw=await f.text(),state=parseState(raw);let legacy=Array.isArray(JSON.parse(raw));if(legacy)state.favorites=favorites;if(confirm('用备份中的 '+state.rows.length+' 条记录替换当前记录'+(legacy?'':'，并恢复常用股票列表')+'？')){saveState(state);blocked=false;reset('');render('','','');$('stock').value=$('stocks').value;hint();$('status').textContent='备份已恢复。'}}catch{$('status').textContent='导入失败，请检查备份格式及存储权限。'}e.target.value=''};
+const sharePrefix='#journal=';
+const transferBar=$('transfer-bar'),shareDialog=$('share-dialog');
+let pendingTransfer=null,transferRequest=0;
+function importStatus(message,state=''){
+  const status=$('share-status');
+  status.dataset.state=state;
+  status.textContent=message;
+  if(state&&shareDialog.open)status.scrollIntoView({block:'nearest'});
+}
+const copyButton=$('copy-link'),manualLink=$('manual-link'),copyStatus=$('copy-status');
+let generation=0;
+function importBusy(busy){
+  $('view-link').disabled=busy;
+  $('share-link').readOnly=busy;
+  $('view-link').lastChild.textContent=busy?'正在导入…':'导入到本机';
+}
+async function openShare(importOnly=false){
+  const request=++generation;
+  transferRequest++;
+  const total=allRecords.length;
+  $('share-title').textContent=importOnly?'从分享链接导入':'分享记录';
+  $('share-export').hidden=importOnly||!total;
+  $('share-scope').textContent='全部股票 · 全部时间 · 共 '+total+' 条记录';
+  manualLink.value='';
+  manualLink.hidden=true;
+  copyStatus.textContent='';
+  copyStatus.dataset.state='';
+  copyButton.disabled=true;
+  const label=copyButton.querySelector('span');
+  label.textContent='正在准备链接…';
+  $('share-link').value='';
+  importBusy(false);
+  importStatus(importOnly?'关闭所有无痕窗口后，记录可能被清除。建议使用普通窗口。':'');
+  shareDialog.showModal();
+  shareDialog.scrollTop=0;
+  if(importOnly||!total){$('share-link').focus();return}
+  // Prepare before the copy click so clipboard access keeps its user gesture.
+  try{
+    const snapshot=allRecords.map(({stock,day,cost,shares,note})=>({stock,day,cost,qty:shares,note}));
+    const token=await compactToken(snapshot);
+    if(request!==generation||!shareDialog.open)return;
+    manualLink.value=shareBase+'?v=20261230-c5'+sharePrefix+token;
+    copyButton.disabled=false;
+  }catch{
+    if(request!==generation)return;
+    copyStatus.dataset.state='error';
+    copyStatus.textContent='无法准备分享链接，请在设置中导出 JSON 备份。';
+  }finally{
+    if(request===generation)label.textContent='复制分享链接';
+  }
+}
+function openImport(){return openShare(true)}
+$('share').onclick=()=>openShare();
+$('close-share').onclick=()=>shareDialog.close();
+// Keep the original snapshot readable. New tokens use positional rows, optionally deflated.
+const transferLimit=8*1024*1024;
+function base64Url(bytes){
+  const parts=[];
+  for(let i=0;i<bytes.length;i+=16384)parts.push(String.fromCharCode(...bytes.subarray(i,i+16384)));
+  return btoa(parts.join('')).replaceAll('+','-').replaceAll('/','_').replace(/=+$/,'');
+}
+async function compactToken(snapshot){
+  const tuples=snapshot.map(r=>[r.stock,r.day,r.cost,r.qty,r.note]);
+  const bytes=new TextEncoder().encode(JSON.stringify(tuples));
+  if(bytes.length>transferLimit)throw new RangeError();
+  if(typeof CompressionStream==='function'&&typeof DecompressionStream==='function'){
+    try{
+      const stream=new Blob([bytes]).stream().pipeThrough(new CompressionStream('deflate'));
+      const packed=new Uint8Array(await new Response(stream).arrayBuffer());
+      if(packed.length<bytes.length)return 'z1.'+base64Url(packed);
+    }catch{/* Compact tuples also work without native compression. */}
+  }
+  return 'a1.'+base64Url(bytes);
+}
+// Offline copies use the published reader so links also open on another device.
+const hostedJournal=['http:','https:'].includes(location.protocol);
+const shareBase=hostedJournal?location.origin+location.pathname:'http://oss.llluuu.ltd/expo/008-stock-journal/index.html';
+copyButton.onclick=async()=>{
+  const request=generation;
+  if(!manualLink.value||copyButton.disabled)return;
+  copyButton.disabled=true;
+  let copied=false;
+  try{
+    await navigator.clipboard.writeText(manualLink.value);
+    copied=true;
+  }catch{
+    if(request!==generation||!shareDialog.open)return;
+    // HTTP pages may have no Clipboard API. Keep a selectable link if copying fails.
+    manualLink.hidden=false;
+    manualLink.focus({preventScroll:true});
+    manualLink.select();
+    try{copied=document.execCommand('copy')}catch{}
+  }
+  if(request!==generation||!shareDialog.open)return;
+  copyButton.disabled=false;
+  manualLink.hidden=copied;
+  if(copied)copyButton.focus({preventScroll:true});
+  copyStatus.textContent=copied?'链接已复制，在另一台设备打开即可。':'请手动复制上方选中的完整链接。';
+  copyStatus.scrollIntoView({block:'nearest'});
+};
+async function inflateTransfer(bytes){
+  if(typeof DecompressionStream!=='function')throw new Error('unsupported');
+  const reader=new Blob([bytes]).stream().pipeThrough(new DecompressionStream('deflate')).getReader();
+  const chunks=[];
+  let total=0;
+  for(;;){
+    const {done,value}=await reader.read();
+    if(done)break;
+    total+=value.byteLength;
+    if(total>transferLimit){await reader.cancel();throw new RangeError()}
+    chunks.push(value);
+  }
+  return new Uint8Array(await new Blob(chunks).arrayBuffer());
+}
+async function decodeTransfer(text){
+  const start=text.indexOf(sharePrefix);
+  if(start<0)throw Error();
+  let token=text.slice(start+sharePrefix.length).trim();
+  const version=token.slice(0,3);
+  const compact=version==='a1.'||version==='z1.';
+  if(compact){
+    token=token.slice(3);
+    if(token.length>Math.ceil(transferLimit*4/3))throw new RangeError();
+  }
+  const binary=atob(token.replaceAll('-','+').replaceAll('_','/'));
+  let bytes=new Uint8Array(binary.length);
+  for(let i=0;i<binary.length;i++)bytes[i]=binary.charCodeAt(i);
+  if(version==='z1.')bytes=await inflateTransfer(bytes);
+  let data=JSON.parse(new TextDecoder('utf-8',{fatal:true}).decode(bytes));
+  if(compact)data=data.map(tuple=>{
+    if(!Array.isArray(tuple)||tuple.length!==5)throw Error();
+    const [stock,day,cost,qty,note]=tuple;
+    return {stock,day,cost,qty,note};
+  });
+  if(!data.length)throw Error();
+  return parseRows(data).map(({stock,day,cost,qty,note})=>({stock,day,cost,qty,note}));
+}
+const rowKey=r=>r.stock+'|'+r.day;
+function transferPlan(state,incoming){
+  // Links include effective holdings. Compare them with resolved local holdings.
+  const local=new Map(),qtyByStock=new Map();
+  for(const r of [...state.rows].sort((a,b)=>a.day.localeCompare(b.day))){
+    const qty=r.qty??qtyByStock.get(r.stock)??null;
+    qtyByStock.set(r.stock,qty);
+    local.set(rowKey(r),{...r,qty});
+  }
+  const additions=[],conflicts=new Map();
+  for(const r of incoming){
+    const prior=local.get(rowKey(r));
+    if(!prior)additions.push(r);
+    else if(prior.cost!==r.cost||prior.qty!==r.qty||prior.note!==r.note)conflicts.set(rowKey(r),r);
+  }
+  return {additions,conflicts};
+}
+function clearTransferHash(){
+  if(!location.hash.startsWith(sharePrefix))return;
+  try{history.replaceState(history.state,'',location.href.split('#')[0])}
+  catch{location.hash=''}
+}
+function transferNotice(message,plan,state=plan?'pending':'error'){
+  transferBar.hidden=false;
+  transferBar.dataset.state=state;
+  const heading=document.createElement('strong');
+  heading.append(menuIcon(state==='success'?'check':state==='pending'?'download':'alert'),
+    state==='success'?'导入完成':state==='pending'?'待确认，尚未导入':'未能导入');
+  $('transfer-text').replaceChildren(heading,message);
+  $('merge-link').hidden=!plan?.additions.length;
+  $('replace-link').hidden=!plan?.conflicts.size;
+  $('merge-link').textContent=plan?.conflicts.size?'只添加新记录':'合并新记录';
+  $('dismiss-link').textContent=plan?'取消':'关闭';
+  // Closing a modal restores focus near the original trigger, often below the chart.
+  const bounds=transferBar.getBoundingClientRect();
+  if(bounds.top<0||bounds.bottom>innerHeight)window.scrollTo({top:0,behavior:'instant'});
+}
+function dismissTransfer(){
+  pendingTransfer=null;
+  transferBar.hidden=true;
+  clearTransferHash();
+}
+$('dismiss-link').onclick=dismissTransfer;
+function offerTransfer(incoming,state,plan){
+  pendingTransfer={incoming,baseline:JSON.stringify(state.rows)};
+  const parts=[];
+  if(plan.additions.length)parts.push(plan.additions.length+' 条新记录');
+  if(plan.conflicts.size)parts.push(plan.conflicts.size+' 条与本机同股同日的记录不同');
+  transferNotice('发现 '+parts.join('，')+'。请选择如何处理，相同记录会跳过。',plan);
+}
+function acceptTransfer(incoming,action='open'){
+  let state;
+  try{state=loadState()}catch{
+    transferNotice('无法读取本机记录，未导入。请检查浏览器存储权限。');
+    return;
+  }
+  const plan=transferPlan(state,incoming);
+  const {additions,conflicts}=plan;
+  if(state.rows.length&&(additions.length||conflicts.size)&&
+    (action==='open'||pendingTransfer?.baseline!==JSON.stringify(state.rows))){
+    offerTransfer(incoming,state,plan);
+    return;
+  }
+  const replace=action==='replace'&&conflicts.size>0;
+  if(replace){
+    const examples=[...conflicts.values()].slice(0,3).map(r=>stockLabel(r.stock,conflicts.size>1)+' · '+r.day).join('、');
+    if(!confirm('确定用链接里的记录替换本机 '+conflicts.size+' 条不同的记录吗？\n'+examples+'\n这些日期的成本、股数和复盘将一起替换。其他日期的记录会保留。'))return;
+  }
+  if(additions.length||replace){
+    const next=state.rows.map(r=>replace&&conflicts.has(rowKey(r))?conflicts.get(rowKey(r)):r);
+    try{saveState({...state,rows:next.concat(additions)})}catch{
+      transferNotice('浏览器无法保存这份记录。请保留链接，检查存储空间后重试。');
+      return;
+    }
+  }else{
+    rows=state.rows;
+    favorites=state.favorites;
+  }
+  blocked=false;
+  pendingTransfer=null;
+  clearTransferHash();
+  showView(false);
+  render('','','');
+  $('records').scrollTop=0;
+  const distinct=new Set(incoming.map(r=>r.stock));
+  if(!editing&&!$('stock').value&&distinct.size===1){
+    $('stock').value=incoming[0].stock;
+    hint();
+  }
+  const changes=[];
+  if(additions.length)changes.push('已添加 '+additions.length+' 条记录');
+  if(replace)changes.push('已更新 '+conflicts.size+' 条记录');
+  else if(conflicts.size)changes.push('保留本机 '+conflicts.size+' 条不同记录');
+  const duplicates=incoming.length-additions.length-conflicts.size;
+  if(duplicates)changes.push('已跳过 '+duplicates+' 条重复记录');
+  transferNotice(changes.join('，')+'。当前共 '+rows.length+' 条记录。',null,'success');
+}
+$('merge-link').onclick=()=>{if(pendingTransfer)acceptTransfer(pendingTransfer.incoming,'merge')};
+$('replace-link').onclick=()=>{if(pendingTransfer)acceptTransfer(pendingTransfer.incoming,'replace')};
+async function receiveTransfer(text,fromLink){
+  if(!fromLink&&!text){
+    $('share-link').focus();
+    importStatus('请先粘贴完整链接或压缩码。','error');
+    return;
+  }
+  const request=++transferRequest;
+  if(!fromLink){
+    importBusy(true);
+    importStatus('正在导入，请稍候…','busy');
+  }
+  const current=()=>request===transferRequest&&(fromLink?location.hash===text:shareDialog.open&&$('share-link').value.trim()===text);
+  let incoming;
+  try{incoming=await decodeTransfer(text)}catch(error){
+    if(!current())return;
+    const msg=error.message==='unsupported'?'此浏览器不支持解压，请换用新版浏览器或通过 JSON 备份导入。':
+      error instanceof RangeError?'数据过大，请改用 JSON 备份。':'分享内容不完整或格式有误，请重新复制。';
+    if(fromLink){pendingTransfer=null;transferNotice(msg)}
+    else importStatus(msg,'error');
+    return;
+  }finally{
+    if(!fromLink&&request===transferRequest)importBusy(false);
+  }
+  if(!current())return;
+  closeChoices();
+  if(shareDialog.open)shareDialog.close();
+  if($('dialog').open)$('dialog').close();
+  if(calendar.open)calendar.close();
+  acceptTransfer(incoming);
+}
+$('share-link').oninput=()=>{
+  const text=$('share-link').value.trim();
+  importStatus(text.includes(sharePrefix)?'已填入分享内容，点击「导入到本机」后生效。':'');
+};
+$('view-link').onclick=()=>receiveTransfer($('share-link').value.trim(),false);
+function openSharedHash(){
+  if(location.hash.startsWith(sharePrefix))receiveTransfer(location.hash,true);
+  else if(location.hash==='#import'){
+    dismissTransfer();
+    try{history.replaceState(history.state,'',location.href.split('#')[0])}catch{}
+    openImport();
+  }
+  else if(pendingTransfer)dismissTransfer();
+}
+window.addEventListener('hashchange',openSharedHash);
+chooseLayout(root.dataset.layout);
+$('day').value=localDay;render('','','recent-1');$('stock').value=$('stocks').value;hint();new ResizeObserver(draw).observe($('canvas').parentElement);openSharedHash();
+</script></body></html>
