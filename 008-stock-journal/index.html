@@ -5,6 +5,8 @@ const layoutKey='stock-journal.layout.v2';
 const paletteKey='stock-journal.palette.v1';
 const paletteNames={sage:'松石绿',apricot:'暖杏橘',iris:'雾紫',graphite:'石墨黄'};
 const root=document.documentElement;
+const phonePreview=new URLSearchParams(location.search).get('mobile')==='1'&&matchMedia('(min-width:501px)').matches;
+if(phonePreview)root.classList.add('phone-preview');
 try{
   const layout=localStorage.getItem(layoutKey);
   if(['split','quick','side'].includes(layout))root.dataset.layout=layout;
@@ -645,19 +647,32 @@ body:has(#calendar[open]){overflow:hidden}
 .cal-totals strong,.cal-cell b,#cal-detail strong{color:var(--tone,var(--ink))}
 .cal-key{justify-content:space-between;color:var(--soft);font-size:12px;margin:0 0 9px;flex-wrap:wrap}
 #cal-grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:5px}
-.cal-weekday{text-align:center;font-size:12px;color:var(--soft);padding:1px 0 3px}
+#cal-grid[data-mode=day]{
+  --day-gap:5px;--day-radius:8px;
+  border:1px solid var(--rule);border-radius:12px;overflow:hidden;
+  background:var(--panel);gap:var(--day-gap);padding:0 var(--day-gap) var(--day-gap)
+}
+.cal-weekday{
+  margin-inline:calc(-1 * var(--day-gap));padding-block:6px;background:var(--inset);
+  text-align:center;font-size:12px;font-weight:600;color:var(--ink)
+}
 #calendar .cal-cell{
   min-width:0;position:relative;display:flex;flex-direction:column;justify-content:center;align-items:center;
   min-height:54px;padding:5px 1px;gap:2px;font-size:12px;line-height:1.4;
   background:var(--inset);border:1px solid transparent;overflow-wrap:anywhere;
 }
+#calendar .cal-cell.cal-adjacent{
+  background:color-mix(in srgb,var(--inset) 48%,var(--panel));
+  color:color-mix(in srgb,var(--soft) 65%,var(--panel))
+}
 #calendar .cal-cell:is(.lower,.higher){background:color-mix(in srgb,var(--tone) var(--weight),var(--panel))}
 .cal-cell b{font-size:14px;font-weight:620;letter-spacing:-.015em}
-#cal-grid[data-mode=day] .cal-cell{container-type:inline-size}
+#cal-grid[data-mode=day] .cal-cell{container-type:inline-size;border-radius:var(--day-radius);justify-content:flex-start}
+#cal-grid[data-mode=day] .cal-cell:focus-visible{outline-offset:-3px}
 #cal-grid[data-mode=day] b{font-size:min(14px,calc(175cqi / var(--digits)));white-space:nowrap}
 #calendar .cal-cell:disabled{opacity:1;background:transparent;color:var(--soft);border-color:var(--rule)}
-#calendar .cal-cell:not(:disabled):hover{border-color:var(--tone,var(--cal-accent))}
-#calendar .cal-cell[aria-pressed=true]{box-shadow:inset 0 0 0 1.6px var(--tone,var(--cal-accent))}
+#calendar .cal-cell:enabled:hover{border-color:var(--tone,var(--cal-accent))}
+#cal-grid[data-mode=day] .cal-cell[aria-pressed=true]{box-shadow:inset 0 0 0 1.6px var(--tone,var(--cal-accent))}
 .cal-cell.has-note:after,.cal-dot:before{content:'';width:5px;height:5px;background:var(--review);border-radius:50%}
 .cal-cell.has-note:after{position:absolute;top:7px;right:7px}
 .cal-dot:before{display:inline-block;margin:0 5px 2px 0}
@@ -665,7 +680,11 @@ body:has(#calendar[open]){overflow:hidden}
 #cal-grid[data-mode=month] .cal-cell{min-height:108px;gap:3px;padding:9px 12px}
 #cal-grid[data-mode=year]{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
 #cal-grid[data-mode=year] .cal-cell{padding:16px;gap:6px}
-#cal-grid:not([data-mode=day]) .cal-cell:not(:disabled){align-items:stretch;justify-content:flex-start;text-align:left;border-radius:12px}
+#cal-grid:not([data-mode=day]) .cal-cell:is(:enabled,.cal-carried){align-items:stretch;justify-content:flex-start;text-align:left;border-radius:12px}
+#cal-grid[data-mode=month] .cal-carried:disabled{
+  background:var(--form);border:1px dashed var(--field-line);cursor:default
+}
+#cal-grid[data-mode=month] .cal-carried b{color:var(--soft);font-weight:550}
 .cal-card-head{display:flex;align-items:center;justify-content:space-between;gap:3px;flex-wrap:wrap;font-weight:600;font-size:14px}
 .cal-card-head small{font-size:11px;font-weight:400;color:var(--soft)}
 .cal-changes{
@@ -678,6 +697,13 @@ body:has(#calendar[open]){overflow:hidden}
 #cal-grid[data-mode=month] .cal-changes{display:grid;grid-template-columns:minmax(0,1fr)}
 #cal-grid[data-mode=year] .cal-changes{margin-bottom:3px}
 .cal-year-meta{display:flex;flex-wrap:wrap;gap:2px 10px}
+.cal-year-cost{display:flex;align-items:baseline;flex-wrap:wrap;gap:0 7px}
+.cal-year-opening{font-size:13px;font-weight:500;letter-spacing:normal;color:var(--soft)}
+.cal-year-opening::before{content:"/ "}
+@media(max-width:380px){
+  .cal-year-cost{flex-direction:column}
+  .cal-year-opening::before{content:none}
+}
 .cal-period-values{display:flex;gap:2px 8px;align-items:baseline;justify-content:space-between;flex-wrap:wrap}
 .cal-period-values small{font-size:13px;display:flex;align-items:center;gap:5px}
 .cal-period-values svg{width:14px;height:14px}
@@ -714,15 +740,17 @@ body:has(#calendar[open]){overflow:hidden}
   #cal-grid[data-mode=month]{grid-template-columns:repeat(3,minmax(0,1fr))}
 }
 @media(max-width:580px){
-  .cal-head{padding:11px 12px;gap:5px}
+  #calendar{width:min(314px,calc(100vw - 24px));max-height:min(578px,90dvh)}
+  .cal-head{padding:8px 9px 8px 12px;gap:4px}
   .cal-head h2{font-size:16px;gap:5px}
-  .cal-body{padding:12px}
-  .cal-tabs button{padding:5px 8px;font-size:12px}
+  #cal-stock-trigger{padding-inline:7px;gap:3px;max-width:136px;font-size:12px}
+  .cal-body{padding:10px 9px}
+  .cal-tabs button{padding:5px 6px;font-size:12px}
   .cal-nav{gap:4px}
   #cal-caption{min-width:78px;font-size:14px}
   .cal-period{gap:0}
   #calendar .cal-period button{width:26px}
-  #calendar .cal-totals>div{padding-inline:7px;text-align:center}
+  #calendar .cal-totals>div{padding-inline:3px;text-align:center}
   .cal-totals strong{font-size:16px}
   #cal-net{font-size:18px}
   .cal-key,.cal-totals small{font-size:11px}
@@ -736,10 +764,14 @@ body:has(#calendar[open]){overflow:hidden}
   #cal-grid[data-mode=month] b{font-size:20px}
   #cal-detail>div{gap:3px 9px}
   #cal-grid[data-mode=year]{gap:7px}
-  #cal-grid[data-mode=year] .cal-cell{padding:11px;gap:6px}
+  #cal-grid[data-mode=year] .cal-cell{padding:9px;gap:5px}
   #cal-grid[data-mode=year] b{font-size:21px}
+  .cal-year-cost{column-gap:9px;overflow:clip}
+  .cal-year-opening{position:relative;font-size:11px;letter-spacing:-.02em}
+  /* Keep the separator inside the gap so it disappears on a line break. */
+  .cal-year-opening::before{position:absolute;right:calc(100% + 3px)}
+  #cal-grid[data-mode=year] .cal-year-cost{font-size:18px}
   .cal-cell>.cal-flag{width:9px;height:9px;left:2px;top:3px}
-  .cal-cell.cal-origin>span:first-child{padding-top:4px}
   #cal-legend{gap:6px}
   #cal-compare button{font-size:11px;padding:4px 6px}
   #cal-legend{flex:1 0 auto;justify-content:space-between}
@@ -770,6 +802,46 @@ body:has(#calendar[open]){overflow:hidden}
   #cal-compare button{min-height:31px}
   .cal-tabs button{min-height:32px}
 }
+.cal-switch{display:flex;gap:4px;align-items:center;min-height:34px;cursor:pointer}
+.cal-switch input{
+  appearance:none;width:28px;height:17px;border:0;border-radius:10px;padding:2px;
+  margin:0;background:var(--field-line);cursor:pointer
+}
+.cal-switch input::after{content:"";display:block;width:13px;height:13px;border-radius:50%;background:white;box-shadow:0 1px 3px #0002}
+.cal-switch input:checked{background:var(--cal-accent)}
+.cal-switch input:checked::after{transform:translateX(11px)}
+#cal-brief,#cal-qty-toggle{display:none}
+@media(max-width:580px){
+  .cal-overview.daily{margin:12px 0;gap:6px}
+  .daily #cal-brief{
+    display:grid;grid-template-columns:repeat(3,minmax(0,1fr)) 16px;align-items:center;
+    padding:10px 8px;border-radius:12px;background:var(--form);text-align:center
+  }
+  #cal-brief span{min-width:0;overflow-wrap:anywhere}
+  #cal-brief span+span{border-left:1px solid var(--rule)}
+  #cal-brief small{font-size:11px}
+  #cal-brief strong{display:block;font-size:16px;letter-spacing:-.02em;color:var(--tone,var(--ink))}
+  #cal-brief svg{color:var(--soft)}
+  #cal-brief[aria-expanded=true] svg{transform:rotate(180deg)}
+  .daily #cal-brief[aria-expanded=false]+.cal-totals,.daily #cal-deltas,
+  .daily:has(#cal-brief[aria-expanded=false])+.cal-key #cal-count{display:none}
+  .daily+.cal-key #cal-count{width:100%}
+  .daily+.cal-key #cal-legend{flex:1;gap:6px;font-size:11px}
+  #cal-qty-toggle{display:flex}
+  #cal-legend:has(#cal-qty-toggle[hidden]) .cal-dot{margin-right:auto}
+  .cal-weekday{font-size:11px;padding-block:4px}
+  #cal-grid[data-mode=day]{--day-gap:2px;--day-radius:6px;border-radius:9px}
+  #cal-grid[data-mode=day] .cal-cell{gap:2px;min-height:46px}
+  #cal-grid[data-mode=day] b{font-size:min(12px,calc(182cqi / var(--digits)))}
+  #cal-grid:not(.show-qty) .cal-day-qty{display:none}
+  #cal-grid[data-mode=day]+#cal-detail:not(:empty){
+    min-height:0;padding:10px 2px 0;border-top:1px solid var(--rule);border-radius:0;background:none
+  }
+  #cal-grid[data-mode=day]+#cal-detail>div:first-child{justify-content:space-between}
+}
+@media(max-width:360px){
+  #cal-compare button{padding-inline:4px}
+}
 /* Quiet inline icons inherit the active theme. */
 [data-icon]>.line-icon,.entry button .line-icon,#as-of .line-icon{
   width:15px;height:15px;vertical-align:-.19em;margin-right:5px
@@ -788,6 +860,58 @@ h2[data-icon]>.line-icon{width:20px;height:20px;margin-right:8px}
 }
 @container (max-width:360px){
   #stock-summary .trend-icon{display:none}
+}
+#dialog{
+  --pad:20px;--section-gap:14px;
+  width:min(432px,calc(100vw - 36px));max-height:86dvh;padding:0;overflow:hidden
+}
+#dialog[open]{display:flex;flex-direction:column}
+#dialog .settings-head{padding:8px calc(var(--pad) - 8px) 8px var(--pad);border-bottom:1px solid var(--rule);flex:none}
+#dialog-title{font-size:17px}
+#dialog-title:focus{outline:none}
+#dismiss{display:grid;place-items:center;width:40px;height:40px;padding:0;color:var(--soft);background:transparent;border:0}
+#dismiss:hover{background:var(--hover);color:var(--ink)}
+#dismiss svg{width:19px;height:19px}
+.settings-body{overflow:auto;overscroll-behavior:contain;padding:0 var(--pad) 10px;scrollbar-width:thin}
+#dialog .palette-box{margin:var(--section-gap) 0 0}
+#dialog legend,#dialog h3{font-size:13px;padding:0;margin:0 0 6px}
+#dialog .swatches{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:6px}
+#dialog .swatches button{justify-content:center;min-height:38px;padding:5px 2px;gap:5px}
+#dialog hr{margin:var(--section-gap) 0}
+#dialog .field{margin:0}
+#stock-list{height:80px;min-height:60px;padding:8px 10px;line-height:20px}
+#settings-form small{display:block;margin-top:5px}
+#dialog .settings-actions{margin:10px 0 0}
+#dialog .primary{padding:8px 16px;font-size:13px}
+#dialog .backup-row{gap:4px;flex-wrap:wrap}
+#dialog .backup-row h3{margin:0}
+#dialog .backup-row .tools{gap:4px}
+#dialog .tools button{padding:6px 5px;min-height:38px}
+#dialog .backup-row .line-icon{margin-right:4px}
+@media(max-width:500px){
+  #dialog{--pad:14px;--section-gap:11px}
+  #dialog .settings-head{padding-block:5px}
+  #dialog .swatches button{font-size:12px;min-height:40px;gap:4px}
+  #dialog #palette-options button{flex-direction:column;gap:3px}
+  #palette-options i{height:10px;width:24px}
+  #dialog .primary{width:100%;min-height:40px}
+  #dialog hr{margin-block:10px}
+  #dialog .tools button{min-height:40px}
+  #settings-form small{font-size:11px}
+}
+@media(max-width:360px){
+  #dialog{--pad:11px;width:calc(100vw - 24px)}
+  #dialog .backup-row .tools svg{display:none}
+  #dialog .swatches{gap:4px}
+}
+.phone-preview body{height:100dvh;display:grid;place-items:center;overflow:hidden;background:var(--paper)}
+.phone-preview body>:not(iframe){display:none}
+.phone-preview iframe{
+  display:block;width:390px;height:min(844px,calc(100dvh - 48px));border:0;border-radius:29px;
+  background:var(--panel);box-shadow:0 0 0 2px #243b37,0 4px 0 2px #243b37,0 18px 38px #173e3421;
+}
+@media(max-width:500px){
+  .phone-preview iframe{width:100%;height:100dvh;border-radius:0;box-shadow:none}
 }
 </style></head><body>
 <svg width="0" height="0" aria-hidden="true" style="position:absolute">
@@ -876,7 +1000,8 @@ h2[data-icon]>.line-icon{width:20px;height:20px;margin-right:8px}
       </div>
     </div>
     <div class="cal-overview">
-      <div class="cal-totals">
+      <button id="cal-brief" type="button" aria-expanded="false" aria-controls="cal-totals"></button>
+      <div class="cal-totals" id="cal-totals">
         <div><small><svg class="cal-flag" aria-hidden="true"><use href="#symbol-flag"/></svg>首次成本</small><strong id="cal-first"></strong><time id="cal-start"></time></div>
         <div id="cal-opening"><small>月初首笔</small><strong id="cal-open-cost"></strong><time id="cal-open-date"></time></div>
         <div><small id="cal-end-label"></small><strong id="cal-last"></strong><time id="cal-end"></time></div>
@@ -886,7 +1011,12 @@ h2[data-icon]>.line-icon{width:20px;height:20px;margin-right:8px}
     </div>
     <div class="cal-key">
       <span id="cal-count"></span>
-      <div id="cal-legend"><span class="cal-dot">有复盘</span>
+      <label class="cal-switch" id="cal-details-toggle" hidden>
+        <input type="checkbox" role="switch" id="cal-show-details" aria-controls="cal-grid">详情
+      </label>
+      <div id="cal-legend">
+        <label class="cal-switch" id="cal-qty-toggle"><input type="checkbox" id="cal-show-qty" aria-controls="cal-grid">股数</label>
+        <span class="cal-dot">有复盘</span>
         <div class="cal-tabs" id="cal-compare" role="group" aria-label="每日成本比较基准">
           <button type="button" data-basis="previous">较上次</button>
           <button type="button" data-basis="opening">较月初</button>
@@ -903,7 +1033,13 @@ h2[data-icon]>.line-icon{width:20px;height:20px;margin-right:8px}
   </div>
 </dialog>
 
-<dialog id="dialog" aria-labelledby="dialog-title"><form id="settings-form"><h2 id="dialog-title" data-icon="settings">设置</h2>
+<dialog id="dialog" aria-labelledby="dialog-title">
+<div class="row settings-head">
+  <h2 id="dialog-title" data-icon="settings" tabindex="-1" autofocus>设置</h2>
+  <button id="dismiss" type="button" aria-label="关闭设置" title="关闭设置"><svg class="line-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m5 5 14 14M5 19 19 5"/></svg></button>
+</div>
+<div class="settings-body">
+<form id="settings-form">
 <fieldset class="palette-box">
   <legend data-icon="grid">页面布局</legend>
   <div class="swatches" id="layout-options">
@@ -920,7 +1056,23 @@ h2[data-icon]>.line-icon{width:20px;height:20px;margin-right:8px}
     <button type="button" data-down="green"><span class="green">降本绿</span><span class="red">升本红</span></button>
   </div>
 </fieldset>
-<hr><label class="field" data-icon="star">常用股票<textarea id="stock-list" placeholder="600519&#10;000001&#10;AAPL"></textarea></label><small>每行填一个代码或名称，也可以用逗号分隔。</small><p id="settings-status" role="status"></p><div class="row settings-actions"><button id="dismiss" type="button">关闭</button><button class="primary">保存列表</button></div></form><hr><h3 data-icon="archive">数据备份</h3><div class="tools"><button id="backup" data-icon="download">导出备份</button><button id="restore" data-icon="share">导入备份</button><input id="file" type="file" accept=".json" hidden></div></dialog>
+<hr>
+<label class="field" data-icon="star">常用股票<textarea id="stock-list" placeholder="600519&#10;000001&#10;AAPL"></textarea></label>
+<small>每行填一个代码或名称，也可以用逗号分隔。</small>
+<p id="settings-status" role="status"></p>
+<div class="row settings-actions"><button class="primary">保存列表</button></div>
+</form>
+<hr>
+<div class="row backup-row">
+  <h3 data-icon="archive">数据备份</h3>
+  <div class="tools">
+    <button id="backup" data-icon="download">导出备份</button>
+    <button id="restore" data-icon="share">导入备份</button>
+    <input id="file" type="file" accept=".json" hidden>
+  </div>
+</div>
+</div>
+</dialog>
 <dialog id="share-dialog" aria-labelledby="share-title">
   <div class="row share-head"><h2 data-icon="share"><span id="share-title">分享记录</span></h2><button id="close-share">关闭</button></div>
   <div class="share-content">
@@ -938,6 +1090,22 @@ h2[data-icon]>.line-icon{width:20px;height:20px;margin-right:8px}
 </dialog>
 <script>
 'use strict';
+if(phonePreview){
+  document.title='成本手记 · 手机预览';
+  const frame=document.createElement('iframe');
+  frame.title='成本手记手机版';
+  const showJournal=()=>{
+    const url=new URL(location.href);
+    url.searchParams.delete('mobile');
+    frame.src=url.href;
+    if(url.hash.startsWith('#journal=')||url.hash==='#import'){
+      history.replaceState(history.state,'',location.href.split('#')[0]);
+    }
+  };
+  showJournal();
+  document.body.replaceChildren(frame);
+  window.addEventListener('hashchange',showJournal);
+}else{
 const $=id=>document.getElementById(id), key='stock-cost-journal.v1';
 
 // The selects remain the source of values and change events for all layouts.
@@ -968,7 +1136,8 @@ function markTrend(target,value){
 function syncMenus(){
   for(const id of fields){
     const select=$(id),button=$(id+'-trigger');
-    const label=select.selectedOptions[0]?.textContent||'';
+    const shortName=(id==='stocks'||id==='cal-stock')&&select.value&&!masked&&nameCache[codeFor(select.value)]?.name;
+    const label=shortName||select.selectedOptions[0]?.textContent||'';
     button.firstChild.textContent=label;
     button.disabled=select.disabled;
     button.setAttribute('aria-label',select.getAttribute('aria-label')+'，'+label);
@@ -1406,7 +1575,7 @@ function costGap(row,base){
 function calDiff(label,value){
   const line=calText('span',label);
   line.className='cal-diff';
-  const amount=calText('strong',value===null?'—':signed(value));
+  const amount=calText('strong',calCost(value,true));
   amount.className=costTone(value);
   line.append(amount);
   return line;
@@ -1431,28 +1600,58 @@ function calDeltaCard(label,value){
   card.append(calText('small',label),calText('strong',value===null?'—':signed(value)),calText('small','元/股'));
   return card;
 }
+const calDetails=$('cal-show-details');
+calDetails.onchange=renderCalendar;
+const calBrief=$('cal-brief'),compactCal=matchMedia('(max-width:580px)');
+compactCal.addEventListener('change',()=>{if(calendar.open)renderCalendar()});
+calBrief.onclick=()=>{
+  calBrief.setAttribute('aria-expanded',String(calBrief.getAttribute('aria-expanded')!=='true'));
+};
+$('cal-show-qty').onchange=e=>calGrid.classList.toggle('show-qty',e.target.checked);
+function calCost(value,delta=false){
+  if(value===null)return '—';
+  if(!compactCal.matches)return delta?signed(value):price(value);
+  if(masked)return hiddenAmount;
+  const ticks=Math.round(value*10000);
+  const mills=Math.round(Math.abs(ticks)/10);
+  if(ticks&&!mills)return (ticks<0?'↓':delta?'↑':'')+'<0.001';
+  const sign=ticks<0?'-':delta&&ticks>0?'+':'';
+  return sign+(mills/1000).toFixed(3).replace(/0$/,'');
+}
 function calSummary(list,daily,annual){
   const first=calRows[0],last=list.at(-1),delta=last?costGap(last,first):null;
   const opening=list[0];
   calendar.querySelector('.cal-overview').classList.toggle('daily',daily);
   $('cal-opening').hidden=$('cal-deltas').hidden=!daily;
   $('cal-net').parentElement.hidden=daily;
-  $('cal-open-cost').textContent=opening?price(opening.cost):'—';
+  $('cal-open-cost').textContent=opening?calCost(opening.cost):'—';
   $('cal-open-date').textContent=opening?.day||'';
-  $('cal-deltas').replaceChildren(calDeltaCard('较月初',last?costGap(last,opening):null),calDeltaCard('较首次',delta));
+  const monthDelta=last?costGap(last,opening):null;
+  $('cal-deltas').replaceChildren(calDeltaCard('较月初',monthDelta),calDeltaCard('较首次',delta));
+  if(daily){
+    const metrics=[['本月末次',last?.cost??null],['较月初',monthDelta],['较首次',delta]];
+    const columns=metrics.map(([label,value],i)=>{
+      const column=calText('span','');
+      if(i)column.className=costTone(value);
+      const amount=calCost(value,i>0);
+      column.append(calText('small',label),calText('strong',amount));
+      return column;
+    });
+    calBrief.replaceChildren(...columns,menuIcon('chevron'));
+  }
   const scope=annual?'全部':daily?'本月':'本年';
-  $('cal-first').textContent=first?price(first.cost):'—';
+  $('cal-first').textContent=first?calCost(first.cost):'—';
   $('cal-start').textContent=first?.day||'';
   $('cal-end-label').textContent=annual?'最新成本':scope+'末次成本';
-  $('cal-last').textContent=last?price(last.cost):'—';
+  $('cal-last').textContent=last?calCost(last.cost):'—';
   $('cal-end').textContent=last?.day||'';
   $('cal-net-label').textContent=delta===null?'较首次变化':delta<0?'较首次降低':delta>0?'较首次升高':'与首次持平';
-  $('cal-net').textContent=delta===null?'—':price(Math.abs(delta));
+  $('cal-net').textContent=delta===null?'—':calCost(Math.abs(delta));
   $('cal-net').className=costTone(delta);
   const totals=costTotals(list);
   $('cal-breakdown-label').textContent=scope+'逐笔升降明细';
   $('cal-breakdown-text').textContent=totals.count?
-    '累计降低 '+price(totals.down)+' 元/股，累计升高 '+price(totals.up)+' 元/股，净变化 '+signed(totals.net)+' 元/股。每笔与上次成本比较，跨月、跨年接续计算。':
+    '累计降低 '+calCost(totals.down)+' 元/股，累计升高 '+calCost(totals.up)+' 元/股，净变化 '+calCost(totals.net,true)+' 元/股。每笔与上次成本比较，跨月、跨年接续计算。':
     list.length?'只有首次记录，暂无上次成本可比较。':'这段时间没有记录';
 }
 function selectCalDay(row,opening){
@@ -1461,8 +1660,13 @@ function selectCalDay(row,opening){
     cell.setAttribute('aria-pressed',String(cell.dataset.day===calDay));
   }
   const info=document.createElement('div');
-  info.append(calText('b',row.day),calText('span','成本 '+price(row.cost)+' 元/股'),
+  info.append(calText('b',row.day),calText('span','成本 '+calCost(row.cost)+' 元/股'),
     calText('span',row.shares===null?'股数未记录':'持仓 '+quantity(row.shares)+' 股'));
+  const detail=$('cal-detail');
+  detail.replaceChildren(info);
+  detail.scrollTop=0;
+  if(row.note.trim())detail.append(calText('p',row.note));
+  if(compactCal.matches)return;
   const comparisons=document.createElement('div');
   const values=dayChanges(row,opening);
   if(row.diff===null)comparisons.textContent='首笔成本基准';
@@ -1475,9 +1679,7 @@ function selectCalDay(row,opening){
       comparisons.append(line);
     }
   }
-  $('cal-detail').replaceChildren(info,comparisons);
-  $('cal-detail').scrollTop=0;
-  if(row.note.trim())$('cal-detail').append(calText('p',row.note));
+  info.after(comparisons);
 }
 function calDrill(month,mode){
   calMonth=month;
@@ -1485,8 +1687,9 @@ function calDrill(month,mode){
   renderCalendar();
   calendar.querySelector('[aria-pressed=true][data-cal]').focus({preventScroll:true});
 }
-function periodCard(cell,key,entries,change,annual,previousYear){
-  const last=entries?.at(-1);
+function periodCard(cell,key,entries,change,annual,previous){
+  const carried=!annual&&!entries;
+  const last=carried?previous:entries?.at(-1);
   const label=annual?key+' 年':Number(key.slice(-2))+' 月';
   cell.textContent='';
   const head=calText('span',label);
@@ -1494,10 +1697,18 @@ function periodCard(cell,key,entries,change,annual,previousYear){
   cell.append(head);
   if(last){
     const date=last.day.slice(5).replace('-','/');
-    head.append(calText('small','截至 '+date));
-    const costLabel=calText('b',price(last.cost));
+    const source=last.day.slice(0,4)===key.slice(0,4)?Number(last.day.slice(5,7))+' 月':last.day.slice(0,7).replace('-','/');
+    head.append(calText('small',carried?'沿用 '+source:'截至 '+date));
+    const costLabel=calText('b',calCost(last.cost));
+    if(annual&&entries.length>1){
+      costLabel.className='cal-year-cost';
+      const openingCost=calText('span','年初 '+calCost(entries[0].cost));
+      openingCost.className='cal-year-opening';
+      costLabel.append(openingCost);
+    }
     const withShares=last.shares!==null;
-    let title=last.day+' · 末次成本 '+price(last.cost)+' 元/股 · '+entries.length+' 天记录';
+    let title=carried?label+'无新记录 · 沿用 '+last.day+' 的成本 '+price(last.cost)+' 元/股':
+      last.day+' · 末次成本 '+price(last.cost)+' 元/股 · '+entries.length+' 条记录';
     if(withShares){
       cell.classList.add('cal-with-shares');
       const values=calText('span','');
@@ -1508,21 +1719,27 @@ function periodCard(cell,key,entries,change,annual,previousYear){
       cell.append(values);
       title+=' · '+holding.textContent;
     }else cell.append(costLabel);
+    cell.title=title;
+    if(carried){
+      cell.classList.add('cal-carried');
+      cell.setAttribute('aria-label',title);
+      return;
+    }
+    if(annual&&entries.length>1)cell.title+=' · 年初成本 '+price(entries[0].cost)+' 元/股';
     if(last===calRows[0]){
       const flag=menuIcon('flag');
       flag.setAttribute('class','cal-flag');
       const origin=calText('span','首次成本');
       origin.prepend(flag);
       cell.append(origin);
-      cell.title=title+' · 首次成本';
-    }else{
-      cell.title=title;
+      cell.title+=' · 首次成本';
+    }else if(calDetails.checked){
       const changes=calText('span','');
       changes.className='cal-changes';
       cell.append(changes);
       const addChange=(name,value,base)=>{
         const line=calDiff(name,value);
-        markTrend(line.querySelector('strong'),value);
+        if(!compactCal.matches||Math.abs(value)>=0.0005)markTrend(line.querySelector('strong'),value);
         changes.append(line);
         cell.title+=' · '+name+' '+signed(value)+' 元/股';
         if(withShares){
@@ -1532,31 +1749,30 @@ function periodCard(cell,key,entries,change,annual,previousYear){
         }
       };
       if(annual){
-        if(previousYear)addChange('较去年',costGap(last,previousYear),previousYear.shares);
+        if(previous)addChange('较去年',costGap(last,previous),previous.shares);
       }else if(entries[0]!==calRows[0]){
         addChange('较上月',change,entries[0].previousShares);
       }
       // Show only the period comparison when it already uses the first record.
-      const comparedToFirst=annual?previousYear===calRows[0]:entries[0]===calRows[1];
+      const comparedToFirst=annual?previous===calRows[0]:entries[0]===calRows[1];
       if(!comparedToFirst)
         addChange('较首次',costGap(last,calRows[0]),calRows[0].shares);
     }
-    if(annual){
+    if(annual&&calDetails.checked){
       const meta=calText('small','');
       meta.className='cal-year-meta';
       if(entries.length>1){
         const opening=entries[0];
         const day='年度首笔 '+opening.day.slice(5).replace('-','/');
-        const cost=price(opening.cost)+' 元/股';
-        meta.append(calText('span',day),calText('span',cost));
-        cell.title+=' · '+day+' · '+cost;
+        meta.append(calText('span',day));
+        cell.title+=' · '+day;
         if(withShares){
           const shares=opening.shares===null?'股数未记录':quantity(opening.shares)+' 股';
           meta.append(calText('span',shares));
           cell.title+=' · '+shares;
         }
       }
-      meta.append(calText('span',entries.length+' 天记录'));
+      meta.append(calText('span',entries.length+' 条记录'));
       cell.append(meta);
     }
     cell.setAttribute('aria-label',cell.title);
@@ -1581,9 +1797,11 @@ function renderCalendar(){
   calSummary(list,daily,annual);
   for(const button of $('cal-compare').children)button.setAttribute('aria-pressed',String(button.dataset.basis===calBasis));
   $('cal-legend').hidden=!daily;
+  $('cal-details-toggle').hidden=daily;
   const basisLabel=$('cal-compare').querySelector('[aria-pressed=true]').textContent;
   const dayShares=daily&&list.some(row=>row.shares!==null);
-  $('cal-count').textContent=(dayShares?'成本（元/股） · 持仓（股）':daily?'每日变化（元/股）':'末次成本（元/股）')+' · '+list.length+' 天记录';
+  $('cal-qty-toggle').hidden=!dayShares;
+  $('cal-count').textContent=(dayShares?'成本（元/股） · 持仓（股）':daily?'每日变化（元/股）':'末次成本（元/股）')+' · '+list.length+' 条记录';
   $('cal-detail').replaceChildren();
   calGrid.replaceChildren();
   calGrid.dataset.mode=calMode;
@@ -1612,12 +1830,27 @@ function renderCalendar(){
     const start=new Date(period+'-01T00:00:00Z');
     const end=new Date(start);
     end.setUTCMonth(end.getUTCMonth()+1,0);
-    keys=Array.from({length:end.getUTCDate()},(_,i)=>period+'-'+String(i+1).padStart(2,'0'));
+    const offset=(start.getUTCDay()+6)%7,days=end.getUTCDate();
+    const slots=Math.ceil((offset+days)/7)*7;
+    keys=Array.from({length:slots},(_,i)=>{
+      const date=new Date(start);
+      date.setUTCDate(i-offset+1);
+      return date.toISOString().split('T')[0];
+    });
   }else if(annual){
     const now=new Date().getFullYear();
     keys=[...new Set([...buckets.keys(),String(now),String(now+1)])].sort();
   }else keys=Array.from({length:12},(_,i)=>year+'-'+String(i+1).padStart(2,'0'));
+  // Carry only the latest real row into empty month cards, never into the record buckets.
+  let priorMonth=calMode==='month'?calRows.findLast(row=>row.day<year+'-01-01'):null;
   for(const key of keys){
+    if(daily&&!key.startsWith(period+'-')){
+      const adjacent=calText('span',Number(key.slice(-2)));
+      adjacent.className='cal-cell cal-adjacent';
+      adjacent.setAttribute('aria-hidden','true');
+      calGrid.append(adjacent);
+      continue;
+    }
     const cell=document.createElement('button'),entries=buckets.get(key);
     cell.type='button';
     cell.className='cal-cell';
@@ -1625,6 +1858,10 @@ function renderCalendar(){
     if(!entries){
       if(annual){periodCard(cell,key,null,null,true);continue}
       cell.disabled=true;
+      if(priorMonth&&priorMonth.shares!==0&&key<=localDay.slice(0,7)){
+        periodCard(cell,key,null,null,false,priorMonth);
+        continue;
+      }
     }
     if(entries){
       const delta=changes.get(key);
@@ -1634,6 +1871,7 @@ function renderCalendar(){
         cell.style.setProperty('--weight',Math.round(7+13*Math.sqrt(Math.abs(delta)/peak))+'%');
       }
       if(!daily){
+        if(!annual)priorMonth=entries.at(-1);
         const previousYear=annual?buckets.get(String(Number(key)-1).padStart(4,'0'))?.at(-1):null;
         periodCard(cell,key,entries,delta,annual,previousYear);
         continue;
@@ -1641,10 +1879,9 @@ function renderCalendar(){
     }
     const number=Number(key.slice(-2));
     cell.append(calText('span',daily?number:number+' 月'));
-    if(daily&&number===1)cell.style.gridColumnStart=(new Date(key+'T00:00:00Z').getUTCDay()+6)%7+1;
     if(!entries)continue;
     const row=entries[0],origin=row===calRows[0];
-    const text=origin?price(row.cost):signed(changes.get(key));
+    const text=calCost(origin?row.cost:changes.get(key),!origin);
     cell.style.setProperty('--digits',Math.max(5,text.length));
     cell.append(calText('b',text));
     if(origin){
@@ -1652,7 +1889,7 @@ function renderCalendar(){
       flag.setAttribute('class','cal-flag');
       cell.append(flag);
     }
-    cell.title=key+' · '+(origin?'首次成本':basisLabel)+' '+text+' 元/股';
+    cell.title=key+' · '+(origin?'首次成本':basisLabel)+' '+(origin?price(row.cost):signed(changes.get(key)))+' 元/股';
     if(row.shares!==null){
       const base=dayShareBases(row,list[0])[calBasis];
       const qty=origin?calText('span',quantity(row.shares)+' 股'):calShareChange(row.shares,base);
@@ -1676,7 +1913,7 @@ function renderCalendar(){
     cell.setAttribute('aria-label',cell.title);
   }
   if(!list.length&&!annual)$('cal-detail').textContent='这段时间没有记录';
-  else if(daily)selectCalDay(list.find(r=>r.day===calDay)||list.at(-1),list[0]);
+  else if(daily&&!compactCal.matches)selectCalDay(list.find(r=>r.day===calDay)||list.at(-1),list[0]);
   calendar.scrollTop=0;
 }
 for(const button of $('cal-compare').children){
@@ -1711,7 +1948,9 @@ $('open-calendar').onclick=()=>{
   calMonth=recentRanges.has($('month').value)?last.slice(0,7):
     ($('year').value||last.slice(0,4))+'-'+($('month').value||last.slice(5,7));
   calMode='day';
+  calDetails.checked=false;
   calBasis='previous';
+  calBrief.setAttribute('aria-expanded','false');
   $('cal-breakdown').open=false;
   renderCalendar();
   calendar.showModal();
@@ -2112,6 +2351,7 @@ $('settings').onclick=()=>{
   $('settings-form').querySelector('.primary').hidden=masked;
   $('settings-status').textContent=masked?'股票列表已隐藏。请先点击眼睛图标显示名称，再编辑常用股票。':'';
   $('dialog').showModal();
+  $('dialog').querySelector('.settings-body').scrollTop=0;
 };
 $('dismiss').onclick=()=>$('dialog').close();
 $('settings-form').onsubmit=e=>{
@@ -2183,7 +2423,7 @@ async function openShare(importOnly=false){
     const snapshot=allRecords.map(({stock,day,cost,shares,note})=>({stock,day,cost,qty:shares,note}));
     const token=await compactToken(snapshot);
     if(request!==generation||!shareDialog.open)return;
-    manualLink.value=shareBase+'?v=20261230-c5'+sharePrefix+token;
+    manualLink.value=shareBase+'?v=20261230-c7'+sharePrefix+token;
     copyButton.disabled=false;
   }catch{
     if(request!==generation)return;
@@ -2425,4 +2665,5 @@ function openSharedHash(){
 window.addEventListener('hashchange',openSharedHash);
 chooseLayout(root.dataset.layout);
 $('day').value=localDay;render('','','recent-1');$('stock').value=$('stocks').value;hint();new ResizeObserver(draw).observe($('canvas').parentElement);openSharedHash();
+}
 </script></body></html>
