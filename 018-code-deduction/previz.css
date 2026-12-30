@@ -1,0 +1,124 @@
+/* Three live studies share the actual puzzle, controls and scoring. */
+body[data-look]:not(.map){--pad:clamp(12px,4.7vw,22px);--line:1.5px solid var(--ink);background-color:var(--base);background-image:var(--cover);color:var(--ink)}
+body[data-look]:not(.map) #game{gap:0}
+body[data-look]:not(.map) #stage{transform:none;font:850 clamp(23px,7vw,32px) system-ui}
+body[data-look]:not(.map) #stage:after,.sheet:before,.sheet:after,#clues:before{display:none}
+body[data-look]:not(.map) #stage:before{transform:none}
+body[data-look]:not(.map) #back,body[data-look]:not(.map) .tools button,#hint{transform:none;box-shadow:none}
+body[data-look]:not(.map) #back{font-size:14px;letter-spacing:0;gap:4px;min-height:39px;padding:0 10px}
+body[data-look]:not(.map) #back svg{width:20px}
+body[data-look]:not(.map) .game-top{margin:2px 0 12px}
+.sheet{filter:none}
+.tag{transform:none!important;font:750 13px system-ui}
+.digits{font:800 clamp(21px,6.5vw,31px) var(--heavy);font-variant-numeric:tabular-nums}
+.desc{font-size:clamp(12px,3.75vw,16px);font-weight:550;letter-spacing:-.02em}
+#game .marks{font-size:clamp(11px,3.35vw,14px)}
+.marks svg{width:15px}
+#game .key,#game .slot{font-family:var(--heavy);font-weight:800;font-style:normal}
+#game .action,#game .sub,#game .key{transition:transform .12s,box-shadow .12s}
+#game .actions button{letter-spacing:.04em}
+#game button:active:not(:disabled){transform:translateY(2px);box-shadow:none}
+#game .slot.solved,#game .solved .slot{background:#b9f1c9;color:#164a32}
+body[data-look] dialog:not(#win){color:#242127;--ink:#242127;--line:1.5px solid #242127}
+body[data-look] #win{--ink:#302438;--line:1.8px solid #302438}
+body[data-look] #win .prize{background:var(--reward,#fff9e5)}
+/* A — boarding stub */
+body[data-look=A]:not(.map){--ink:#183653;--base:#c6e6f6;--cover:linear-gradient(180deg,#87c9ee,#d2edf8 45%,#b7ddf4);--reward:#fff7de}
+body[data-look=A]:not(.map) #back,body[data-look=A]:not(.map) .tools button{background:#fffcf0;border:1.6px solid;box-shadow:0 2px #25476c}
+[data-look=A] #game{position:relative;isolation:isolate}
+[data-look=A] .game-top{position:relative;isolation:isolate;background:#ff744c;color:#fffdf0;padding:0 14px;border:2px solid #183653;border-bottom:0;border-radius:19px 19px 0 0;min-height:64px;margin-bottom:0!important}
+[data-look=A] #stage:before{color:#fff6df;background:none;border:1px solid #fff7;letter-spacing:.1em}
+[data-look=A] #hint{border-color:#183653;color:#183653;background:#ffe37d;border-radius:8px}
+[data-look=A] .sheet{background:#fffdf1;border:2px solid;border-top:0;border-radius:0 0 17px 17px;box-shadow:0 5px #5488aa}
+[data-look=A] .sheet:before{content:"";display:block;position:relative;height:clamp(50px,9svh,86px);border:0;inset:auto;transform:none;border-radius:0;background:#c9edff url('ticket.svg') center 54%/cover no-repeat;z-index:0}
+[data-look=A] #clues{border-top:2px dashed #94a9ad;padding:4px 3px;position:relative}
+[data-look=A] #clues:after{content:"";position:absolute;top:-8px;left:-2px;right:-2px;height:14px;background:radial-gradient(circle at left center,#b3ddf5 6px,#17314e 6px 7px,transparent 8px),radial-gradient(circle at right center,#b3ddf5 6px,#17314e 6px 7px,transparent 8px)}
+[data-look=A] .tag{background:none!important;border:none;font:700 14px monospace;color:#73889a}
+[data-look=A] .tag:before{content:'0'}
+[data-look=A] .digits{color:#c64529}
+[data-look=A] .clue{grid-template-columns:10% 33% 1fr}
+[data-look=A] .clue+.clue{border-top:1px dashed #98b0bc}
+[data-look=A] .marks,[data-look=A] .note{color:#294d66}
+[data-look=A] .slot{border:2px solid #193b60;box-shadow:0 3px #658ca6;border-radius:10px;background:#f8fdff}
+[data-look=A] .slot.current{background:#fff0b9;color:#ac391e}
+[data-look=A] .key{border-radius:9px;background:#fffcf1;box-shadow:0 3px #183653}
+[data-look=A] .key.used{background:#a4c6da;box-shadow:none}
+[data-look=A] .actions button{border-radius:12px;box-shadow:0 3px #183653}
+[data-look=A] #erase{background:#f7fbff}
+[data-look=A] #submit{background:#ff744c;color:#fff;border-color:#183653}
+[data-look=A] .note.error{color:#992e21}
+@media(max-height:730px){[data-look=A] .game-top{min-height:47px}[data-look=A] .sheet:before{height:43px}[data-look=A] .clue{min-height:42px}}
+@media(max-height:615px){[data-look=A] .sheet:before{height:26px}[data-look=A] .clue{min-height:38px}[data-look=A] .digits button{min-height:36px}[data-look=A] .marks{margin-top:4px}}
+/* B — a pocket decoder */
+body[data-look=B]:not(.map){--base:#a994f4;--ink:#271c44;--cover:radial-gradient(#40245726 .8px,transparent 1px);background-size:7px 7px;--reward:#f9edff}
+body[data-look=B]:not(.map) #back,body[data-look=B]:not(.map) .tools button{background:#e8deff;border:2px solid;box-shadow:0 3px #493773}
+[data-look=B] #game{--heavy:"Arial Rounded MT Bold",system-ui}
+[data-look=B] .game-top{padding:0 3px}
+[data-look=B] #stage:before{background:#34254f;color:#e1f89b;border:none;font-weight:700}
+[data-look=B] #hint{background:#dcff76;border:2px solid;box-shadow:0 3px #44335f}
+[data-look=B] .sheet{background:repeating-linear-gradient(0deg,#ffffff04 0 1px,transparent 1px 4px),#282641;border:5px solid #493966;box-shadow:0 0 0 2px #281c3e,0 5px 0 1px #d4c3ff,inset 0 4px 0 #170e2d;border-radius:19px 19px 30px 19px;color:#fffaf3}
+[data-look=B] .sheet:before{display:block;position:static;transform:none;background:none;border:0;content:"●  ●  ●      /      CODE BREAKER";font:700 11px/1 monospace;letter-spacing:2px;margin:14px 14px 0;color:#baace9}
+[data-look=B] .sheet:after{display:block;position:absolute;inset:13px 15px auto auto;width:21px;height:9px;border-radius:0;background:repeating-linear-gradient(90deg,#dcff76 0 4px,transparent 4px 6px);border:none;z-index:1}
+[data-look=B] .digits{color:#dbff77;font:800 clamp(21px,6.7vw,31px) monospace}
+[data-look=B] .desc{color:#f3eefc;font-size:clamp(12px,3.6vw,16px)}
+[data-look=B] .tag{color:#282042;border:0;border-radius:5px;width:19px;height:19px}
+[data-look=B] .clue+.clue{border-color:#a7a5cf33}
+[data-look=B] .note,[data-look=B] .marks{color:#30234a}
+[data-look=B] .digit.marked{color:#9187ac}
+[data-look=B] .digit.marked:after{background:#ff8fb2}
+[data-look=B] .slot{background:#382752;color:#dcff76;border:2px solid #241a3c;border-radius:12px;box-shadow:inset 0 4px 0 #231937,0 2px #e6dbff}
+[data-look=B] .slot.current{color:#dcff76;box-shadow:0 0 0 3px #dfff7e}
+[data-look=B] .key{background:#eeeafe;border-radius:15px;border:2px solid #312650;box-shadow:inset 0 -4px #c0b5ef,0 4px #372654}
+[data-look=B] .key.used{background:#9080ca;color:#4a396b;box-shadow:0 1px #46275a}
+[data-look=B] .actions button{border-radius:28px;border:2px solid #271c44;box-shadow:0 4px #33204c}
+[data-look=B] #erase{background:#ff90b9}
+[data-look=B] #submit{background:#dbfa79}
+[data-look=B] .note.error{color:#75112c}
+@media(max-height:625px){[data-look=B] .sheet:before,[data-look=B] .sheet:after{display:none}}
+/* C — pressed leaves and a linen cover */
+body[data-look=C]:not(.map){--base:#f7f5e9;--ink:#174a3c;--cover:linear-gradient(#f8f4e699,#f4f1de33);--pen:"Songti SC","STSong",serif;--reward:#f2f5dd}
+body[data-look=C]:not(.map) #back,body[data-look=C]:not(.map) .tools button{border:none;background:transparent;box-shadow:none;padding:0}
+body[data-look=C]:not(.map) #back svg{stroke-width:1.6}
+body[data-look=C]:not(.map) .tools{gap:2px}
+body[data-look=C] #stage{font:900 clamp(28px,8.6vw,38px) var(--pen)}
+[data-look=C] #stage:before{border-radius:20px;color:#4c6c4c;border:1px solid #9eac80;background:#eef0d3}
+[data-look=C] .game-top{background:url('leaves.svg') center bottom / 100% auto no-repeat;min-height:clamp(78px,12vh,118px);align-items:flex-start;padding-top:2px;margin-bottom:0!important}
+[data-look=C] #hint{background:#ffdf96;border:1.3px solid;min-height:35px}
+[data-look=C] #clues{padding:0}
+[data-look=C] .sheet{border-top:1.5px solid;border-bottom:1.5px solid}
+[data-look=C] .clue{grid-template-columns:9% 33% 1fr}
+[data-look=C] .clue+.clue{border-color:#174a3c35}
+[data-look=C] .tag{background:transparent!important;color:#61826c;border:0;border-radius:0;font:italic 18px Georgia}
+[data-look=C] .digits{font:700 clamp(25px,7.3vw,34px) Georgia,serif;color:#a24a2b}
+[data-look=C] .desc{font-family:var(--pen);font-weight:650;color:#163e32}
+[data-look=C] .slot{border:0;border-bottom:2px solid;border-radius:0;background:none;box-shadow:none}
+[data-look=C] .slot.current{color:#ad4b27;background:#f1e2c5;border-radius:12px 12px 0 0}
+[data-look=C] #game .key{border-radius:18px;border:1px solid #b6c4ad;box-shadow:none;background:#e4ebdc;font:600 26px Georgia}
+[data-look=C] #game .key.used{background:#d5dbce;color:#859084}
+[data-look=C] .actions button{border-radius:40px;box-shadow:none;border:1px solid #154738}
+[data-look=C] #submit{color:#fffef3;background:#164d3c}
+[data-look=C] #erase{background:transparent}
+@media(max-height:680px){[data-look=C] .game-top{min-height:65px;background-size:64% auto;background-position:center bottom}}
+body[data-look=A]:not(.map),body[data-look=C]:not(.map){background-size:100% 100%}
+[data-look=A] .tag{display:inline-flex;align-items:center;justify-content:center;white-space:nowrap;width:auto}
+[data-look=A] .sheet:before{background-size:100% 100%;height:clamp(46px,8.8svh,76px)}
+[data-look=A] .clue{min-height:clamp(41px,6.35svh,62px)}
+[data-look=A] #game .marks{margin:3px 0}
+[data-look=A] #game .game-top{min-height:clamp(45px,7.5svh,61px)}
+[data-look=A] #game .note{margin-block:6px 9px}
+[data-look=C] #game .slot:empty:before{display:none}
+[data-look=C] .game-top{background-size:100% 83%}
+@media(max-height:710px){
+ [data-look=A] .sheet:before{height:40px;background-size:100% 100%}
+ [data-look=A] #game .marks{margin:3px 0 0}
+ [data-look=A] .clue{min-height:40px}
+ [data-look=A] .digits button{min-height:39px}
+ [data-look=A] #game .note{margin:4px 0 8px}
+ [data-look=A] .keys{row-gap:7px}
+}
+@media(max-height:615px){
+ [data-look=A] .sheet:before{height:31px}
+ [data-look=A] .clue,[data-look=A] .digits button{min-height:36px}
+ [data-look=A] #game .game-top{min-height:43px}
+ [data-look=C] .game-top{background-size:80% 67%}
+}

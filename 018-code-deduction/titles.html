@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>给游戏取个名字</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#f8f4e9;color:#302638;font:16px/1.5 system-ui,"PingFang SC","Microsoft YaHei",sans-serif}
+main{width:min(96%,930px);margin:auto;display:grid;grid-template-columns:minmax(310px,390px) 1fr;gap:clamp(28px,5vw,66px);align-items:center;min-height:100svh;padding:22px 0}
+.map{border-radius:28px;overflow:hidden;box-shadow:0 0 0 2px #392b38,0 6px 0 #392b38,0 20px 40px #49342d16;background:#ade0ff}
+iframe{display:block;border:none;width:100%;height:clamp(570px,calc(100svh - 52px),844px)}
+h1{font-size:clamp(24px,3vw,34px);line-height:1.25;margin:0 0 8px;letter-spacing:.015em}
+p{margin:0;color:#6a6064;font-size:14px}
+.bar{display:flex;align-items:center;justify-content:space-between;margin:26px 0 14px;gap:8px}
+label{display:flex;align-items:center;gap:7px;font-size:14px;cursor:pointer;font-weight:600}
+input{margin:0;width:18px;height:18px;accent-color:#236d5a}
+#options{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+button{border:1.5px solid #bcb2a4;border-radius:16px;background:#fffcf5;cursor:pointer;padding:30px 8px 12px;position:relative;font:inherit;color:inherit;box-shadow:0 3px #ded6c8;touch-action:manipulation}
+button[aria-pressed=true]{background:#fff2bf;border-color:#352838;box-shadow:0 3px #352838}
+button[aria-pressed=true]:after{content:"✓";position:absolute;right:10px;top:6px;color:#16624c;font-weight:bold}
+button:active{transform:translateY(2px)}
+button:focus-visible{outline:3px solid #317aa1;outline-offset:4px}
+button b{position:absolute;left:12px;top:7px;font:800 14px/1.5 system-ui}
+button svg{width:100%;display:block;margin:auto;max-width:190px}
+button small{display:block;font-size:13px;color:#695d5a;margin-top:6px}
+footer{margin-top:24px;display:flex;justify-content:space-between;gap:8px;align-items:center;font-size:13px;color:#746963}
+a{color:#275d55;text-underline-offset:4px;font-weight:600}
+@media(max-width:750px){
+main{display:block;padding:0 0 calc(14px + env(safe-area-inset-bottom));width:min(100%,480px)}
+.map{overflow:clip;border-radius:0 0 24px 24px;height:clamp(172px,34svh,350px);box-shadow:0 2px #392b38;position:relative}
+iframe{height:max(650px,100svh);pointer-events:none}
+section{padding:18px 16px 0}
+h1{font-size:22px;margin:0}
+p{display:none}
+.bar{margin:10px 0;font-size:14px}
+#options{gap:10px}
+button{padding:21px 6px 7px;border-radius:13px}
+button b{left:9px;top:3px;font-size:12px}
+button[aria-pressed=true]:after{top:1px}
+button svg{max-width:clamp(114px,18svh,175px)}
+button small{margin:2px 0 0;font-size:12px}
+footer{margin-top:17px;font-size:12px}
+}
+@media(max-height:690px) and (max-width:750px){.map{height:30svh}button small{display:none}section{padding-top:14px}.bar{margin:7px 0 10px}}
+</style>
+</head>
+<body>
+<main>
+<div class="map"><iframe title="地图标题预览" tabindex="-1"></iframe></div>
+<section>
+<h1>给游戏取个名字</h1>
+<p>点选下方的名字，看看它在地图上的样子。</p>
+<div class="bar"><strong aria-live="polite" id="current"></strong><label><input type="checkbox" id="plain">统一字体</label></div>
+<div id="options" role="group" aria-label="六个候选标题"></div>
+<footer><span>仅供预览，不影响游戏进度</span><a href="index.html">回到正式版 ↗</a></footer>
+</section>
+</main>
+<script src="titles.js"></script>
+</body>
+</html>

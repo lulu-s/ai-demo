@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>密码小径 · 答题页创意探索</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#f4f3ef;color:#21262b;font-family:"PingFang SC","Microsoft YaHei",system-ui,sans-serif}
+button{appearance:none;font:inherit;color:inherit;background:none;border:none;cursor:pointer;touch-action:manipulation}
+main{width:min(1240px,96%);margin:auto;padding:24px 0 30px}
+header,.actions,nav,.caption{display:flex;align-items:center}
+header{justify-content:space-between;gap:20px;margin-bottom:24px}
+h1{font-size:23px;margin:0;letter-spacing:-.04em}
+p{font-size:13px;color:#626566;margin:5px 0 0}
+.actions{gap:8px;flex-shrink:0}
+button{min-height:37px;border-radius:10px;font-size:14px;font-weight:600;padding:0 14px}
+#play{background:#26292e;color:white}#reset{border:1px solid #c9c8c5}
+nav{display:none}
+.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:24px}
+.caption{margin-bottom:10px;gap:9px}
+.caption b{display:grid;place-items:center;border-radius:9px;width:28px;height:28px;font:900 16px Arial;background:#ffbe84}
+article:nth-child(2) b{background:#c6b4ff}
+article:nth-child(3) b{background:#aacfb6}
+.caption strong{font-size:17px}
+.caption a{margin-left:auto;font-size:13px;color:#4c555c;text-decoration:none}
+.viewport{border-radius:25px;overflow:hidden;box-shadow:0 0 0 1px #19232b29,0 7px 17px #24202d11}
+iframe{border:none;display:block;width:100%;height:clamp(645px,calc(100svh - 166px),866px);background:#fff}
+button:active{transform:scale(.96)}
+@media(max-width:1020px){
+main{width:min(100%,530px);padding:12px 10px}
+h1{font-size:18px}
+header{margin:0 3px 11px;gap:0}
+header p,.caption{display:none}
+.actions{gap:4px}
+button{min-height:34px;padding:0 10px;font-size:13px}
+nav{display:flex;background:#e5e4df;border-radius:11px;padding:3px;margin-bottom:10px}
+nav button{flex:1;padding:0 2px;font-size:13px}
+nav button[aria-pressed=true]{background:white;box-shadow:0 1px 3px #3332}
+.grid{display:block}
+article:not(.on){display:none}
+iframe{height:max(566px,calc(100svh - 117px))}
+.viewport{border-radius:18px}
+}
+@media(max-width:370px){h1{font-size:15px}nav button{font-size:12px}.actions button{font-size:12px;padding:0 8px}main{padding:8px 3px}iframe{height:max(564px,calc(100svh - 109px))}}
+</style></head>
+<body><main>
+<header><div><h1>答题页创意探索</h1><p>同一道题，三种玩法界面。可以直接试答，预览进度独立。</p></div>
+<div class="actions"><button id="reset">重新试答</button><button id="play">▶ 结算动画</button></div></header>
+<nav aria-label="切换设计"></nav>
+<section class="grid"></section>
+</main>
+<script>
+const panels=[],tabs=[];
+function choose(i){
+ panels.forEach((p,j)=>{p.classList.toggle('on',i===j);tabs[j].setAttribute('aria-pressed',i===j)});
+ try{history.replaceState(null,'','#'+'ABC'[i])}catch{}
+}
+for(const [i,label] of ['旅行票根','复古掌机','植物手记'].entries()){
+ const letter='ABC'[i],src='index.html?preview='+letter;
+ const tab=document.createElement('button'),panel=document.createElement('article');
+ tab.textContent=letter+' '+label;tab.onclick=()=>choose(i);
+ panel.innerHTML='<div class="caption"><b>'+letter+'</b><strong>'+label+'</strong><a href="'+src+'" target="_blank">单独试用 ↗</a></div><div class="viewport"><iframe title="'+label+'" src="'+src+'"></iframe></div>';
+ tabs.push(tab);panels.push(panel);document.querySelector('nav').append(tab);document.querySelector('.grid').append(panel)
+}
+choose(Math.max(0,'ABC'.indexOf(location.hash.slice(1))));
+for(const op of ['play','reset'])document.getElementById(op).onclick=()=>{
+ for(const panel of panels)if(panel.offsetWidth)panel.querySelector('iframe').contentWindow.postMessage(op,'*')
+};
+</script>
+</body></html>
