@@ -3,6 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="application-version" content="16">
 <meta name="theme-color" content="#aacff7">
 <title>密码小径 · 密码推理</title>
 <style>
@@ -592,6 +593,328 @@ body:not(.map) .map-player,.map .tools.open #audio,body:not(.map) #settings{disp
  #review .digits{font-size:clamp(24px,7.2vw,31px)}
 }
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+/* Airmail invitation and bound field notebook, legacy view via ?panels=0. */
+#arena[data-paper]{
+ --blue:#233f54;--green:#175943;--red:#bd3b2c;--page:#fff9e7;
+ width:min(93%,442px);max-height:93svh;isolation:isolate;scrollbar-width:thin;
+ background:var(--page);color:var(--blue);border:none;border-radius:3px;
+ padding:24px clamp(23px,6.3vw,33px) 29px;box-shadow:0 2px 0 #e1d4ae,0 6px 0 -2px #fff8da,0 9px 0 -3px #dfcdab,2px 14px 32px #211e2b50
+}
+#arena[data-paper]::backdrop{background:#17243580;backdrop-filter:blur(4px)}
+#arena[data-paper]::after{content:"";position:absolute;inset:0;pointer-events:none;filter:url(#noise);opacity:.065;mix-blend-mode:multiply}
+#arena[data-paper] .dialog-head>svg{display:none}
+#arena[data-paper] .dialog-head{position:relative;min-height:75px;margin:0 0 12px}
+#arena[data-paper] #arena-close{position:absolute;right:-16px;top:-11px;margin:0;z-index:2;color:#443632}
+#arena[data-paper] #arena-close svg{width:24px;height:24px}
+#arena[data-paper] h2:focus{outline:none}
+#arena[data-paper] h2{position:relative;font:900 clamp(26px,7.7vw,37px)/1.2 var(--pen);letter-spacing:.06em;transform:rotate(-3deg);white-space:nowrap}
+#arena[data-paper] .dialog-foot{align-items:center;justify-content:space-between;margin-top:16px;gap:10px}
+#arena[data-paper] .dialog-foot button{border:none;border-radius:0;box-shadow:none;background:none;min-height:49px;font:800 17px var(--pen);position:relative}
+#arena[data-paper] .dialog-foot .sub{flex:0 0 37%;text-decoration:underline;text-underline-offset:6px;text-decoration-thickness:1.3px}
+#arena[data-paper] .dialog-foot .action{color:#fffcdf;font-size:20px;letter-spacing:.12em;transform:rotate(-1.6deg);background:var(--red);clip-path:polygon(0 4%,32% 1%,98% 3%,100% 90%,99% 98%,2% 100%);transition:transform .16s}
+#arena[data-paper] .dialog-foot .action:after{content:"";position:absolute;inset:5px 6px;border:1.4px solid #fff4c5;opacity:.85}
+#arena[data-paper] .dialog-foot .action:focus-visible{outline-offset:-5px}
+#arena[data-paper] .dialog-foot .action:hover{transform:rotate(.5deg) scale(1.025)}
+#arena[data-paper] .dialog-foot .action:active{transform:translateY(2px) scale(.97)}
+#arena[data-paper] .dialog-foot .action:disabled{opacity:.6}
+#arena[data-paper] .dialog-foot .action svg{width:25px;height:25px}
+#arena[data-paper=letter]{background:linear-gradient(var(--page),var(--page)) padding-box,repeating-linear-gradient(-45deg,#3679a3 0 11px,#fff8e1 11px 21px,#e66045 21px 32px,#fff8e1 32px 42px) border-box;border:8px solid transparent;padding:15px clamp(15px,4.6vw,25px) 24px}
+#arena[data-paper=letter] .dialog-head{margin-bottom:23px;min-height:89px}
+#arena[data-paper=letter] h2:after{content:"";position:absolute;left:-1%;right:-4%;bottom:-12px;height:10px;border-top:3px solid #d85033;border-radius:50%;transform:rotate(1deg)}
+#arena[data-paper=letter] #profile-entry{position:absolute;right:17px;top:3px;width:31%;padding:0;background:none;box-shadow:none;border:none;transform:none;transition:rotate .2s}
+#arena[data-paper=letter] #profile-entry:hover{rotate:-6deg}
+#arena[data-paper=letter] #profile-entry svg{width:100%;height:auto}
+#arena[data-paper=letter] .duel-options{grid-template-columns:repeat(3,minmax(0,1fr));gap:5px}
+#arena[data-paper=letter] .duel-choice{display:flex;flex-direction:column;align-items:center;justify-content:center;position:relative;gap:5px;color:#2d3142;background:none;box-shadow:none;border:none;padding:5px 0;min-height:93px}
+#arena[data-paper=letter] .duel-choice:after{display:none}
+#arena[data-paper=letter] .duel-choice b{font:900 clamp(15px,4.25vw,19px)/1.4 var(--pen)}
+#arena[data-paper=letter] .duel-choice[aria-pressed=true] b{color:#ab301f}
+#arena[data-paper=letter] .mode-picture{width:min(89%,92px);height:auto;stroke-width:2.3;transition:transform .2s}
+#arena[data-paper=letter] .duel-choice:hover .mode-picture{transform:translateY(-3px) rotate(-4deg)}
+#arena[data-paper=letter] .pencil-ring{position:absolute;pointer-events:none;inset:-8% -3%;width:106%;height:116%;stroke:#da4c35;stroke-width:2.5;display:none;overflow:visible}
+#arena[data-paper=letter] [aria-pressed=true] .pencil-ring{display:block}
+.pencil-ring path{stroke-dasharray:1;animation:circle-ink .35s ease-out}
+@keyframes circle-ink{from{stroke-dashoffset:1}to{stroke-dashoffset:0}}
+#arena .mail-rule{text-align:center;color:#534538;margin:21px 0 14px;font-size:14px;font-weight:600}
+#arena[data-paper=letter] .room-settings{margin:0;padding:0;gap:0;border-color:#80969d}
+#arena[data-paper=letter] .room-setting{border-bottom:1px solid #799eb05c;min-height:51px;gap:2px;grid-template-columns:21% repeat(3,1fr)}
+#arena[data-paper=letter] .room-setting b{font-size:13px;letter-spacing:.14em;color:#48636f}
+#arena[data-paper=letter] .room-setting button{border:none;background:none;box-shadow:none;position:relative;isolation:isolate;color:#495560;font-size:16px;min-height:44px}
+#arena[data-paper=letter] .room-setting button[aria-pressed=true]{color:#1e3644;font-weight:850}
+#arena[data-paper=letter] .room-setting button:before{content:"";position:absolute;z-index:-1;inset:27% 8% 16%;background:#ffda64;transform:rotate(-3deg) scaleX(0);transform-origin:left;transition:transform .17s;clip-path:polygon(3% 0,99% 7%,96% 28%,100% 32%,97% 66%,99% 90%,32% 100%,0 93%,3% 72%,0 67%,4% 40%,1% 27%)}
+#arena[data-paper=letter] .room-setting:last-child button:before{background:#a5deea;rotate:4deg}
+#arena[data-paper=letter] .room-setting button[aria-pressed=true]:before{transform:rotate(-3deg) scaleX(1)}
+#arena[data-paper] .mail-note,#arena[data-paper] .profile-note{margin:13px 0 0;text-align:center;font-size:12px;line-height:1.65;color:#70604a;text-wrap:balance}
+#arena[data-paper=book]{
+ padding:21px clamp(15px,5vw,25px) 23px clamp(35px,9.5vw,48px);
+ border-radius:5px 17px 13px 6px;border:solid #194738;border-width:4px 6px 8px 8px;
+ background:linear-gradient(90deg,#b2985b42,transparent 24px),linear-gradient(90deg,transparent 27px,#cd7d644a 27px 28px,transparent 28px),repeating-linear-gradient(transparent 0 26px,#88adb532 26px 27px),#fff9e7;
+ box-shadow:inset -3px -3px #ecdfbb,0 2px #102e26,4px 12px 30px #17253670;color:#223f37
+}
+#arena[data-paper=book]:before{content:"";position:absolute;top:22px;bottom:24px;left:0;width:24px;background:radial-gradient(ellipse 13px 3.6px at 4px 20px,#ecd294 0 40%,#af7d3d 56%,#3b3025 65% 86%,transparent 98%),radial-gradient(circle at 14px 20px,#41352f 0 5px,#c9af7d 5px 6px,transparent 6.5px);background-size:24px 46px}
+#arena[data-paper=book] .dialog-head{min-height:45px;margin-bottom:21px}
+#arena[data-paper=book] h2{font-size:clamp(24px,7vw,31px);color:#174c3f;display:flex;align-items:center;gap:8px;transform:rotate(-2deg)}
+#arena[data-paper=book] h2 svg{width:43px;height:43px}
+#arena[data-paper=book] #arena-close{right:-10px}
+#arena[data-paper=book] .player-card{border:0;box-shadow:none;padding:0;background:none;display:grid;grid-template-columns:30% minmax(0,1fr);align-items:center;gap:0 6%;margin:0 0 19px}
+#arena[data-paper=book] .player-id{display:contents}
+#arena[data-paper=book] #avatar{grid-row:1/3;position:relative;height:auto;width:100%;aspect-ratio:.92;border-radius:1px;background:#fff;padding:6px 6px 14px;border:1px solid #c5bba2;box-shadow:1px 3px 4px #44342035;transform:rotate(-7deg);transition:transform .2s}
+#arena[data-paper=book] #avatar:hover{transform:rotate(-2deg)}
+#arena[data-paper=book] #avatar svg{width:100%;height:100%;background:#acd9dc;padding:8%;stroke-width:2}
+#arena[data-paper=book] #avatar:before{content:"";position:absolute;top:-6%;left:15%;width:66%;height:18%;background:repeating-linear-gradient(-45deg,#f3c665b8 0 5px,#ffe09bbf 5px 10px);transform:rotate(-6deg)}
+#arena[data-paper=book] #avatar .seal{position:absolute;width:50%;height:auto;right:-12%;bottom:-9%;padding:0;background:none;transform:rotate(19deg);color:#c14c33;opacity:.9}
+#arena[data-paper=book] .name-line{display:flex;gap:5px;align-items:center;min-width:0;justify-content:space-between}
+#arena[data-paper=book] #player-label{font:900 clamp(20px,5.6vw,27px)/1.3 var(--pen);overflow-wrap:anywhere;min-width:0;letter-spacing:.035em}
+#arena[data-paper=book] #edit-player{min-width:34px;min-height:36px;transform:rotate(8deg)}
+#arena[data-paper=book] #edit-player svg{width:28px;height:28px}
+#arena[data-paper=book] .player-stats{grid-template-columns:1fr 1fr 1.25fr;gap:3px;padding:7px 0 0;border:none;margin:0;text-align:left;font-size:12px;color:#70604a}
+#arena[data-paper=book] .player-stats span{border:0}
+#arena[data-paper=book] .player-stats b{font:900 italic clamp(21px,6vw,27px)/1.2 var(--serif);color:#254f6b}
+#arena[data-paper=book] .record-heading{margin:23px 0 3px}
+#arena[data-paper=book] .record-heading strong{position:relative;isolation:isolate;font-size:19px}
+#arena[data-paper=book] .record-heading strong:after{content:"";background:#ffdb6f;position:absolute;inset:57% -7px 0 -3px;transform:rotate(-3deg);z-index:-1}
+#arena[data-paper=book] .empty-matches{background:none;border:0;padding:0 0 5px}
+#arena[data-paper=book] .cat-sketch{width:54%;max-width:183px;height:auto;stroke:#513a33;stroke-width:2.4}
+#arena[data-paper=book] .cat-nap{animation:cat-dream 3.5s ease-in-out infinite}
+@keyframes cat-dream{50%{transform:translate(2px,-4px);opacity:.6}}
+#arena[data-paper=book] .empty-matches p{font:700 16px var(--pen);margin:1px 0}
+#arena[data-paper=book] .match-item em{background:none;border-radius:3px;color:#844a40;border:2px solid;padding:2px 4px}
+#arena[data-paper=book] .match-item em.victory{color:var(--green)}
+#arena[data-paper=book] .match-item{font-size:14px;border-color:#99866985}
+#arena[data-paper=book] .profile-note{margin-top:6px}
+#arena[data-paper=book] .dialog-foot{justify-content:center}
+#arena[data-paper=book] .dialog-foot .action{flex:0 0 58%;min-width:155px;background:#1e6351;clip-path:polygon(0 0,100% 2%,94% 50%,100% 100%,0 98%);transform:rotate(-1deg)}
+#arena[data-paper=book] .dialog-foot .action:after{border:0;border-block:1px dashed #fff6c4;right:11%}
+@media(max-width:370px){
+ #arena[data-paper] .dialog-foot button{font-size:15px}
+ #arena[data-paper] .dialog-foot .action{font-size:18px}
+ #arena[data-paper=book] .player-stats b{font-size:20px}
+ #arena[data-paper=letter] .dialog-head{min-height:71px;margin-bottom:12px}
+ #arena[data-paper=letter] #profile-entry{right:16px;top:9px}
+ #arena[data-paper=letter] .room-setting{min-height:45px}
+ #arena[data-paper=letter] .mail-rule{font-size:13px}
+}
+@media(prefers-reduced-motion:reduce){
+ #arena[data-paper] *{animation:none;transition:none}
+}
+/* Fold-out ticket, field notes and case file. Used in the stationery view. */
+.stationery #badge{gap:2px;min-width:44px;padding:2px 0;transform:none;color:#332738}
+.stationery #badge:active{transform:scale(.96)}
+.stationery #badge .tally{justify-content:flex-start;gap:6px;border:none;box-shadow:none;background:none;min-width:0;height:30px;margin:0;padding:0}
+.stationery #badge .tally svg{position:static;width:29px;height:29px;transition:rotate .16s}
+.stationery #badge .tally b{paint-order:stroke fill;-webkit-text-stroke:3px #fff9e6}
+@media(hover:hover){.stationery #badge:hover svg{rotate:12deg}}
+@media(max-width:620px){
+ .stationery #badge{font-size:15px}
+ .stationery #badge.long{font-size:11px}
+ .stationery #badge .tally{height:22px;gap:4px}
+ .stationery #badge .tally svg{width:21px;height:21px}
+}
+@media(max-width:380px){
+ .stationery .map-player{gap:4px}
+ .stationery #badge.long{font-size:10px;letter-spacing:-.06em}
+}
+.stationery .tools .slip,.stationery .tools .slip-icon{display:none}
+.stationery.map .tools.open{
+ top:calc(100% - 4px);right:max(1px,calc(var(--map-right) - 10px));width:222px;
+ padding:9px 15px 16px 11px;border:0;border-radius:0;background:none;box-shadow:none;
+ transform:none;color:#392a35;scrollbar-width:thin
+}
+.stationery.map .tools.open button{
+ position:relative;height:66px;padding-left:15px;gap:9px;border:none;font:900 19px var(--pen);
+ transform-origin:88% 42%;rotate:-3deg;transition:translate .16s;
+ animation:unpack .32s cubic-bezier(.24,.85,.28,1.28) both
+}
+.stationery.map .tools.open #rules{margin-top:-2px;rotate:3deg;left:-6px;animation-delay:.065s}
+.stationery.map .tools.open button>svg{display:none}
+.stationery.map .tools.open .slip{
+ display:block;position:absolute;inset:0;width:100%;height:100%;z-index:-1;
+ filter:drop-shadow(1px 3px 1.5px #37202f45)
+}
+.stationery.map .tools.open .slip-icon{display:flex;transform:rotate(-5deg)}
+.stationery.map .tools.open .slip-icon svg{width:42px;height:38px;stroke-width:2.2}
+.stationery.map .tools.open button:active{translate:0 3px}
+.stationery.map #satchel[aria-expanded=true]{transform:rotate(-7deg)}
+@media(hover:hover){.stationery.map .tools.open button:hover{translate:-4px -2px}}
+@keyframes unpack{from{transform:translate(10px,-19px) rotate(-9deg) scale(.73);opacity:0}to{transform:none;opacity:1}}
+#review[data-paper],dialog[data-note]{
+ --tone:#225b4d;--pad-x:clamp(16px,5.6vw,27px);
+ width:min(93%,428px);max-height:93svh;scrollbar-width:thin;
+ background:#fff9e7;border:none;border-radius:3px;padding:19px var(--pad-x) 22px;
+ color:#27394b;isolation:isolate;box-shadow:0 2px #e5d1ac,0 6px 0 -2px #fffcdf,1px 15px 31px #16223766
+}
+#review[data-paper]::backdrop,dialog[data-note]::backdrop{background:#17243580;backdrop-filter:blur(4px)}
+#review[data-paper]:after,dialog[data-note]:after{content:"";position:absolute;inset:0;filter:url(#noise);mix-blend-mode:multiply;opacity:.065;pointer-events:none}
+#review[data-paper] h2,dialog[data-note] #caption{display:flex;align-items:center;gap:9px;font:900 clamp(23px,7vw,31px)/1.25 var(--pen);letter-spacing:.04em;transform:rotate(-2deg);color:var(--tone);outline:none}
+dialog[data-note] #caption svg{width:54px;height:auto}
+dialog[data-note] #close{align-self:start;margin-top:-6px}
+dialog[data-note] #message{margin:15px 0 16px;font-size:14px}
+dialog[data-note] .dialog-foot{justify-content:center}
+dialog[data-note] .dialog-foot .action,#review[data-paper] .dialog-foot .action{
+ position:relative;flex:none;width:49%;background:var(--tone);color:#fffcec;min-height:46px;
+ border:none;box-shadow:none;font:800 19px var(--pen);letter-spacing:.12em;transform:rotate(-2deg);
+ clip-path:polygon(0 3%,99% 1%,98% 51%,100% 97%,38% 100%,1% 96%,2% 36%);
+ transition:rotate .2s
+}
+dialog[data-note] .dialog-foot .action:before{content:"";position:absolute;inset:5px;border:1px solid #fff8d9ce}
+dialog[data-note] .action:hover,#review[data-paper] .dialog-foot .action:hover{rotate:3deg}
+dialog[data-note] .action:focus-visible,#review[data-paper] .dialog-foot .action:focus-visible{outline-offset:-5px}
+/* The star ticket has a tear line between the running totals and the price list. */
+dialog[data-note=ticket]{--tone:#953927;padding-top:13px;background:linear-gradient(#ffdf81 0 157px,#fff9e7 157px);
+ mask:radial-gradient(circle 9px at 0 157px,transparent 96%,black) left/51% 100% no-repeat,radial-gradient(circle 9px at 100% 157px,transparent 96%,black) right/51% 100% no-repeat}
+dialog[data-note=ticket] #caption{color:#513225;letter-spacing:.1em}
+dialog[data-note=ticket] #caption svg{width:clamp(70px,19vw,97px);overflow:visible}
+dialog[data-note=ticket] .dialog-head{height:58px}
+dialog[data-note=ticket] #message{margin-top:0}
+.ticket-bank{display:flex;align-items:center;height:87px;border-bottom:2px dashed #b26333;color:#67402d}
+.ticket-bank span{flex:1;text-align:center;font-weight:650;font-size:13px}
+.ticket-bank span+span{border-left:1px solid #98633354}
+.ticket-bank b{display:block;font:900 italic clamp(25px,7vw,32px)/1.2 var(--serif);color:#382a36;overflow-wrap:anywhere}
+.ticket-bank b.compact{font-size:clamp(15px,4.6vw,20px)}
+.ticket-title{display:flex;align-items:center;justify-content:space-between;margin:18px 0 6px;font:900 19px var(--pen)}
+.ticket-title i{color:#a93c25;transform:rotate(-6deg);border:1.8px solid;outline:1px solid;outline-offset:2px;padding:1px 6px;font:800 14px var(--pen)}
+.ticket-tier{display:grid;grid-template-columns:auto 1fr auto;gap:4px;align-items:center;min-height:41px;border-bottom:1px dotted #a57853a6;text-align:center}
+.ticket-tier strong{font:800 italic 22px var(--serif);color:var(--tone)}
+.ticket-tier small{font:700 13px system-ui}
+.ticket-tier .rating svg{width:clamp(16px,5.3vw,23px);height:auto;aspect-ratio:1}
+.ticket-tier .rating .empty{fill:transparent;color:#ac9878}
+.ticket-tier .rating svg:not(.empty){animation:stamp-star .4s both;transform-origin:center}
+.ticket-tier .rating svg:nth-child(2){animation-delay:.09s}
+.ticket-tier .rating svg:nth-child(3){animation-delay:.17s}
+@keyframes stamp-star{from{transform:scale(.4) rotate(-30deg)}65%{transform:scale(1.15) rotate(8deg)}}
+#message .fine-print{font-size:13px;color:#6e5742;line-height:1.7;text-wrap:pretty}
+.hint-fees{display:flex;align-items:center;gap:8px;margin-top:15px}
+.hint-fees svg{color:#7c3e21;fill:#ffdd64}
+.hint-fees b{background:linear-gradient(transparent 57%,#ffdc73 57% 94%,transparent 94%)}
+@media(max-width:370px){.ticket-tier,.hint-fees{font-size:12px}.ticket-tier strong{font-size:18px}}
+/* Trail gear */
+dialog[data-note=gear]{background:repeating-linear-gradient(transparent 0 24px,#688d8814 24px 25px),#fcf7e4;border:solid #296458;border-width:5px 5px 9px;border-radius:7px 13px 6px 9px}
+dialog[data-note=gear] #levels{grid-template-columns:repeat(3,1fr);gap:7px;padding-top:6px}
+dialog[data-note=gear] #levels b{display:none}
+dialog[data-note=gear] #levels button{flex-direction:column;gap:2px;background:none;border:none;box-shadow:none;position:relative;padding-bottom:10px;font:800 18px var(--pen);color:#445765}
+dialog[data-note=gear] #levels svg{width:92%;max-width:93px;height:auto;transition:transform .17s}
+dialog[data-note=gear] #levels button:hover svg{transform:translateY(-3px)}
+dialog[data-note=gear] #levels button:after{content:"";position:absolute;bottom:4px;width:52%;height:4px;border-radius:50%;background:#c94d31;transform:rotate(-4deg) scaleX(0);transition:transform .16s}
+dialog[data-note=gear] #levels button[aria-pressed=true]{color:#ad361f}
+dialog[data-note=gear] #levels button[aria-pressed=true]:after{transform:rotate(-4deg)}
+dialog[data-note=gear] #message #mode-info{text-align:center;line-height:1.75;margin:7px 0 18px;color:#4e5045}
+dialog[data-note=gear] #mode-info strong{font-size:15px;color:#1f5149}
+dialog[data-note=gear] .setting-row{border-top:1px solid #b6b595;font-size:16px}
+dialog[data-note=gear] #sound-setting i{border-color:#375549;background:#dfd7bf;transform:rotate(-3deg);width:45px;height:25px}
+dialog[data-note=gear] #sound-setting i:after{height:17px;width:17px}
+dialog[data-note=gear] #sound-setting[aria-checked=true] i{background:#72d69d}
+dialog[data-note=gear] #reset-options summary{font-weight:650;font-size:13px;min-height:40px}
+dialog[data-note=gear] #reset-options button{box-shadow:none;border-radius:1px;transform:rotate(-1deg);background:#ffe0ce;border-style:dashed}
+/* A two-clue scratch exercise lives on its own page. */
+dialog[data-note=guide]{--tone:#225779;background:linear-gradient(90deg,transparent 11px,#d8765f66 11px 12px,transparent 12px),repeating-linear-gradient(transparent 0 26px,#98bbc53b 26px 27px),#fffbed}
+dialog[data-note=guide] #message{font-size:15px;line-height:1.8}
+#message .lesson{background:#ffeda8;position:relative;transform:rotate(-1deg);padding:13px 10px 10px;margin:22px 0 16px;box-shadow:1px 3px 4px #63372324}
+.lesson:before{content:"";position:absolute;top:-8px;left:38%;width:25%;height:15px;transform:rotate(4deg);background:repeating-linear-gradient(120deg,#72bab792 0 6px,#aff3e77a 6px 12px)}
+.lesson div{display:flex;align-items:center;gap:7px;font-size:13px;font-weight:650}
+.lesson div+div{border-top:1px dashed #94763b70}
+.lesson .digits{padding:0;flex:none;width:44%;font-size:26px}
+.lesson output{display:block;text-align:center;font-size:13px;color:#74412b;font-weight:700;padding-top:7px}
+.lesson .deduced{color:#156047;border:2px solid;border-radius:50%;transform:rotate(6deg)}
+#message .guide-tips{font-size:14px;line-height:1.8}
+.guide-tips b{color:#165441;background:linear-gradient(transparent 60%,#a2e1d0 60% 95%,transparent 95%);margin-right:7px}
+@media(max-width:370px){.lesson div{font-size:12px}.lesson .digits{font-size:23px}#message .guide-tips{font-size:13px}}
+/* Airmail reply, room and mode switch */
+#arena[data-paper=letter]:has(.reply) .dialog-head{min-height:59px;margin-bottom:25px}
+#arena[data-paper=letter]:has(.reply) h2{font-size:clamp(23px,6.7vw,31px)}
+#arena[data-paper=letter] #switch-mode{background:linear-gradient(transparent 28%,#ffdf7a 28% 82%,transparent 82%);border:none;box-shadow:none;margin:5px 23px 0 0;padding:2px 4px;font:800 16px var(--pen);transform:rotate(3deg)}
+#arena[data-paper=letter] #switch-mode:hover{rotate:-5deg}
+#arena[data-paper=letter] .vs-ticket{border:none;box-shadow:none;background:none;padding:0;margin:0}
+#arena[data-paper=letter] .vs-ticket strong{font:900 clamp(33px,10vw,46px)/1.3 var(--serif);letter-spacing:.14em;padding-left:.14em;margin:0;color:#214d74}
+#arena[data-paper=letter] .vs-ticket em{font-size:13px;letter-spacing:.22em;color:#775641}
+#arena[data-paper=letter] .vs-ticket svg{width:100%;height:auto;display:block}
+#arena[data-paper=letter] #copy-invite{gap:6px;color:#a63b2b;letter-spacing:.05em}
+#arena[data-paper=letter] #copy-invite svg{width:20px}
+#arena[data-paper=letter] .reply .room-meta{padding-top:12px;border-top:1px dashed #a88767;font-size:14px}
+#arena[data-paper=letter] .room-list{display:flex;justify-content:space-evenly;gap:0}
+#arena[data-paper=letter] .room-list b{border:0;background:none;display:flex;flex:1;flex-direction:column;align-items:center;font-size:13px;line-height:1.65;padding:0;color:#2e4459}
+#arena[data-paper=letter] .room-list svg{height:47px;width:47px;transform:rotate(-5deg)}
+#arena[data-paper=letter] .room-list b:nth-child(even) svg{transform:rotate(5deg)}
+#arena[data-paper=letter] .room-list small{font-size:12px;color:#83513b}
+#arena[data-paper=letter] .room-list .ready small{color:#155943;transform:rotate(-4deg);background:linear-gradient(transparent 38%,#8ee1b9 38% 93%,transparent 93%)}
+#arena[data-paper=letter] .room-list .empty,#arena[data-paper=letter] .room-list .empty small{color:#766c5f}
+#arena[data-paper=letter] .room-list .empty svg{opacity:.66}
+#arena[data-paper=letter] .mode-update{background:none;margin:3px 0 10px;padding:0;font-size:13px;color:#226854}
+#arena[data-paper=letter] .mail-instructions{font-size:13px;text-align:center;line-height:1.75;text-wrap:balance}
+#arena[data-paper=letter] #arena-state{font-size:12px;margin-top:7px}
+#arena[data-paper=letter] .dialog-foot .action{letter-spacing:.04em;padding:0 4px}
+#arena[data-paper=letter] .dialog-foot .action:disabled{background:#626b6c;opacity:.8}
+#arena[data-paper=letter] .reply:has(input){text-align:center}
+#arena[data-paper=letter] #duel-number{background:transparent;border:0;border-bottom:2px solid;border-radius:0;color:#254869;font:900 32px var(--serif);margin:6px auto 16px}
+.reply-art{width:100%;height:auto;display:block}
+@media(max-width:370px){
+ #arena[data-paper=letter] #switch-mode{margin-right:15px;font-size:14px}
+ #arena[data-paper=letter] .room-list b{font-size:12px}
+ #arena[data-paper=letter] .room-list svg{width:37px;height:37px}
+ #arena[data-paper=letter]:has(.reply) .dialog-head{min-height:42px;margin-bottom:19px}
+ #arena[data-paper=letter] .mail-instructions{font-size:12px}
+ #arena[data-paper=letter] .dialog-foot .action{font-size:17px}
+}
+/* Match files: ink stamp for the match, a separate line for the current round. */
+#review[data-paper]{--tone:#714134;width:min(94%,456px);padding:13px clamp(12px,5vw,24px) 19px;background:repeating-linear-gradient(transparent 0 25px,#90aabb21 25px 26px),#fff9e7;border-top:6px solid #b56a41}
+#review[data-paper] h2{letter-spacing:0;font-size:clamp(20px,5.8vw,26px);gap:7px}
+#review[data-paper] h2 svg{width:39px;height:auto}
+#review[data-paper] .review-score{box-shadow:none;border:none;margin:10px 0 3px;padding:1px 0;background:none}
+#review[data-paper] .review-score em{font:900 clamp(13px,4vw,17px) var(--pen);background:none;outline:1px solid;outline-offset:2px;border-radius:1px;color:#aa3926;margin-left:4px}
+#review[data-paper] .review-score .victory{color:#21714d}
+#review[data-paper] .score-line strong{font:900 30px var(--serif)}
+#review[data-paper] .review-reason{margin:9px 0 18px}
+#review[data-paper] .review-reason b{background:linear-gradient(transparent 60%,#adeccc 60% 95%,transparent 95%)}
+#review[data-paper] .review-reason b.missed{background:linear-gradient(transparent 60%,#ffd2bc 60% 95%,transparent 95%)}
+#review[data-paper] .sheet{margin:19px 0 15px;filter:drop-shadow(1px 3px 2px #41202023)}
+#review[data-paper] .sheet:before{inset:-9px 35% auto;height:17px;background:repeating-linear-gradient(115deg,#ffd266ae 0 7px,#ffdf89aa 7px 14px);transform:rotate(-4deg);border-radius:0;border:none;z-index:0;pointer-events:none}
+#review[data-paper] .sheet:after{border:none;border-radius:0;background:linear-gradient(90deg,transparent calc(var(--margin) - 1px),#db786a70 calc(var(--margin) - 1px),#db786a70 var(--margin),transparent var(--margin)),#fffef6}
+#review[data-paper] .clue{min-height:clamp(42px,6.4svh,54px)}
+#review[data-paper] .review-compare{gap:5px 13px;font:800 16px var(--pen)}
+#review[data-paper] .duel-code b{font:900 25px var(--serif);box-shadow:none;border:none;border-bottom:1.6px solid #c3ad89;border-radius:0}
+#review[data-paper] .duel-code .right{color:#155446;background:linear-gradient(transparent 53%,#a9e7cc 53% 92%,transparent 92%)}
+#review[data-paper] .duel-code .wrong{border:2px solid #b14029;color:#a63724;background:none;transform:rotate(-7deg);border-radius:46% 54% 41% 55%}
+#review[data-paper] .duel-code .blank{background:none;border-bottom-style:dashed}
+#review[data-paper] details{margin:13px 0;font-size:14px}
+#review[data-paper] .dialog-foot{justify-content:center;gap:4px}
+#review[data-paper] .dialog-foot .sub{background:none;border:none;box-shadow:none;color:#254869;font:800 16px var(--pen);padding:0}
+#review[data-paper] .dialog-foot .sub:disabled{opacity:.44}
+#review[data-paper] .dialog-foot .action{background:#25594c;font-size:16px;letter-spacing:.04em;width:45%;padding:0 3px}
+@media(max-width:365px){
+ #review[data-paper] .dialog-foot .sub,#review[data-paper] .dialog-foot .action{font-size:14px;letter-spacing:0}
+ #review[data-paper] .score-line{gap:5px;font-size:13px}
+ #review[data-paper] .review-compare{font-size:14px}
+}
+/* Keep the actions in reach on short phones. Let long explanations scroll. */
+#arena[data-paper=letter] #arena-close{right:max(-16px,-4.5vw)}
+#arena[data-paper=letter]:has(.reply) .mail-instructions{margin:7px 0}
+#arena[data-paper=letter] .reply .room-meta{padding-top:9px}
+dialog[data-note=guide] #message{text-wrap:pretty}
+@media(max-height:630px){
+ dialog[data-note]{padding-bottom:14px}
+ dialog[data-note] #message{margin-block:9px 12px}
+ dialog[data-note=ticket] #message{margin-top:0}
+ dialog[data-note=ticket] .ticket-tier{min-height:37px}
+ dialog[data-note=ticket] .ticket-title{margin-top:12px}
+ dialog[data-note=ticket] .hint-fees{margin-top:10px}
+ dialog[data-note=ticket] #message .fine-print{margin:6px 0}
+ dialog[data-note=guide]{padding-top:11px}
+ dialog[data-note=guide] #message{line-height:1.6;font-size:14px}
+ dialog[data-note=guide] #message .lesson{margin:15px 0 11px;padding-block:8px}
+ dialog[data-note=guide] #message .guide-tips{line-height:1.62;margin-block:7px}
+ #review[data-paper]{padding-block:8px 13px}
+ #review[data-paper] .review-reason{margin:3px 0 12px}
+ #review[data-paper] .sheet{margin:14px 0 9px}
+ #review[data-paper] details{margin:8px 0}
+ #arena[data-paper=letter]:has(.reply){padding-block:10px 14px}
+ #arena[data-paper=letter]:has(.reply) .dialog-head{min-height:40px;margin-bottom:17px}
+ #arena[data-paper=letter]:has(.reply) .dialog-foot{margin-top:8px}
+ #arena[data-paper=letter]:has(.reply) .room-meta{margin:6px 0;padding-top:6px}
+ #arena[data-paper=letter] .vs-ticket svg.reply-art{height:28px}
+ #arena[data-paper=letter] .vs-ticket strong{font-size:31px}
+ #arena[data-paper=letter] .mode-update{margin:0}
+ #arena[data-paper=letter] .room-list svg{width:36px;height:36px}
+ #arena[data-paper=letter] .mail-instructions{line-height:1.55}
+}
 </style>
 </head>
 <body class="map paper">
@@ -1883,12 +2206,18 @@ $('#win-review').onclick=()=>{win.close();if(level.done)solution()};
 
 const dialog=$('dialog');
 dialog.addEventListener('close',runClock);
-function modal(title,body,label,action,cancel){
+function modal(title,body,label,action,cancel,design){
  stopClock();
+ const caption=$('#caption');
+ if(paperPanels&&design){dialog.dataset.note=design;caption.tabIndex=-1}
+ else{delete dialog.dataset.note;caption.removeAttribute('tabindex')}
  $('#caption').textContent=title;$('#message').innerHTML=body;const foot=$('.dialog-foot');foot.replaceChildren();
  if(cancel)button(foot,'sub',cancel,()=>dialog.close());
  button(foot,'action',label,()=>{dialog.close();if(action)action()});
- if(!dialog.open)dialog.showModal();dialog.scrollTop=0
+ if(dialog.dataset.note)caption.insertAdjacentHTML('afterbegin',noteArt(design));
+ if(!dialog.open)dialog.showModal();
+ if(dialog.dataset.note)caption.focus({preventScroll:true});
+ dialog.scrollTop=0
 }
 $('#close').onclick=()=>dialog.close();
 dialog.addEventListener('click',e=>{if(e.target===dialog){const rect=dialog.getBoundingClientRect();if(e.clientX<rect.left||e.clientX>rect.right||e.clientY<rect.top||e.clientY>rect.bottom)dialog.close()}});
@@ -1987,6 +2316,69 @@ function receiveProgress(){
  if(win.open){endShow();win.close()}
  stopClock();menu(false);previewProgress(value)
 }
+// Paper props are drawn inline so the offline game needs no extra assets.
+function noteArt(kind){
+ const art={
+  ticket:'<path d="M8 10Q18 29 60 20l6 12Q34 50 5 33l11-6Z" fill="#e87250"/><path d="M7 20q19 13 52 5l4 5Q32 43 11 32l7-4Z" fill="#fff9de" stroke="none"/>'+
+   '<g transform="rotate(12 66 26)"><path d="M67 2 76 18 94 21 81 34 83 51 67 43 51 51 54 34 41 21 58 18Z" fill="#efa436" stroke-width="2.6"/><path d="M67 2 76 18 94 21 79 31 81 46 67 39 52 45 54 30 41 21 58 18Z" fill="#ffda45"/><path d="M60 24v3m14-3v3" stroke-width="3.6"/><path d="M64 30q3 5 6 0M51 22l8-1 6-11" stroke="#583029"/><path d="M51 22l8-1 6-11" stroke="white" stroke-width="3"/><path d="M56 30h3m16 0h3" stroke="#f78d6a" stroke-width="3"/></g><path d="m32 2 2 6 5 1-5 3-2 6-2-6-6-3 6-1ZM26 45l8 1m-4-4v8" fill="white"/>',
+  guide:'<path d="m8 7 31 5 4 29-36-4Z" fill="#f2bd56"/><path d="M3 9q10-5 20 2 9-6 20-3l-1 29q-11-3-19 2-10-6-20-2Z" fill="#fffdf4"/><path d="M23 11v28M8 15l10 1M8 21l10 1M8 27l6 1" stroke="#5a8797"/><path d="M29 28 46 4l6 4-17 24-9 4Z" fill="#ff8657"/><path d="m29 28 6 4-9 4Z" fill="#ffdb83"/><path d="m42 10 6 4"/>',
+  gear:'<g transform="rotate(-9 26 24)"><rect x="4" y="12" width="45" height="27" rx="5" fill="#ec8547"/><path d="M17 13V6h17v7" stroke-width="4"/><path d="M5 25h42M16 18v16m19-16v16"/><path d="M9 4q6-3 10 3l-6 6-6-2 6-6Zm10 4 19 17-5 6-19-18Z" fill="#a1cee0"/><path d="M40 5 23 23l-4 9 9-4L45 9Z" fill="#ffd664"/><path d="m23 23 5 5-9 4Z" fill="#fff9df"/></g>',
+  review:'<path d="M4 11h18l5 6h20v22H4Z" fill="#e59240"/><path d="M12 6h30v27H12Z" fill="white"/><path d="M17 12h15m-15 4h9" stroke="#728c98"/><path d="M2 22h49l-5 18H6Z" fill="#ffd36a"/><circle cx="31" cy="22" r="10" fill="#b8e6ef"/><path d="m38 30 9 10" stroke-width="6"/><path d="M25 20q1-4 6-4" stroke="white" stroke-width="3"/>'
+ };
+ return sketch(kind==='ticket'?'98 54':'54 45',art[kind])
+}
+function trailArt(value){
+ const peaks={
+  easy:'<path d="M5 46q10-29 36-21 15 3 30 21Z" fill="#7ecb8b"/><path d="M29 46Q34 24 57 27q16-1 28 19Z" fill="#c4de70"/>',
+  normal:'<path d="M4 46 24 21l24 25Z" fill="#6cc09a"/><path d="M21 46 52 9l31 37Z" fill="#6caebf"/><path d="M38 26 52 9l13 16-8-2-6 4-7-5Z" fill="#fffdf5"/>',
+  hard:'<path d="M4 46 30 6l23 40Z" fill="#8587b8"/><path d="m20 21 10-15 9 16-9-5-3 4Z" fill="white"/><path d="M28 46 56 12l27 34Z" fill="#e88561"/><path d="M43 28 56 12l13 16-10-4-4 6-6-6Z" fill="#fffdf6"/>'
+ };
+ return sketch('90 52','<circle cx="18" cy="14" r="9" fill="#ffce53"/><path d="M70 39V6l14 5-14 6" fill="#fa765c"/>'+peaks[value]+'<path d="M3 47h83" stroke-width="2.7"/>')
+}
+function replyArt(){
+ return sketch('336 55','<path d="M11 42q38-31 66-12c27 19 44-24 17-17-22 6 6 41 42 28q12-4 21-11M202 23q36-19 48 1c15 22 32 1 21-4s-18 21 8 23q15 3 43-19" stroke="#64839a" stroke-width="1.5" stroke-dasharray="5 6"/>'+
+  '<g transform="rotate(-9 177 26)" stroke="#273749" stroke-width="2.4"><path d="m138 24 71-17-30 43-9-18-16 8 2-9Z" fill="#fffcee"/><path d="m156 31 53-24-39 25-16 8Z" fill="#fa7e64"/><path d="m163 35-9 5 2-9Z" fill="#95bdd1"/></g><path d="m122 5 2 6 6 2-6 3-2 5-2-5-6-3 6-2Zm96 25 3 7 6 2-6 2-3 7-2-7-6-2 6-2Z" fill="#ffd75a" stroke-width="1.5"/>','reply-art')
+}
+function seatArt(n,p){
+ const colors=['#ffb954','#84c6f3','#fd9db7','#8fd9b3'];
+ return sketch('52 52','<circle cx="26" cy="26" r="22" '+(p?'fill="'+colors[n-1]+'"':'stroke-dasharray="4 4"')+'/>'+
+  (p?'<path d="M12 17q2-6 9-7" stroke="#fffbe4" stroke-width="3"/><path d="M19 24v3m14-3v3" stroke-width="3.5"/><path d="M23 31q3 4 6 0"/><path d="M13 31h4m18 0h4" stroke="#e57053" stroke-width="3"/>':'<path d="M19 25h14m-7-7v14" stroke-width="3"/>')+
+  (p?.ready?'<circle cx="41" cy="40" r="10" fill="#287c59"/><path d="m36 40 4 4 6-8" stroke="#fff" stroke-width="2.8"/>':''))
+}
+function ticket(mode,scores){
+ const total=(label,n)=>'<span><b class="'+(n>99999?'compact':'')+'">'+n+'</b>'+label+'</span>';
+ const [,second,third,answer]=economy.fees;
+ modal('集星券','<div class="ticket-bank">'+total('已解题数',state.count)+total('收集星星',state.stars)+total('剩余积分',state.points)+'</div>'+
+  '<div class="ticket-title">闯关奖励<i>'+mode.label+'</i></div>'+
+  scores.map(([n,t])=>'<div class="ticket-tier"><span class="rating" role="img" aria-label="'+n+' 星">'+starRow(n)+'</span>'+t+'<strong>+'+n*economy.unit+' <small>分</small></strong></div>').join('')+
+  '<div class="hint-fees">'+icon('bulb')+'<b>提示</b>首次免费，接着扣 '+second+' 分、'+third+' 分</div>'+
+  '<p class="fine-print">再花 '+answer+' 分看答案，限一星，重看免费。<br>初始 '+economy.start+' 分，每题只奖一次。<br>离开题目或打开弹窗时暂停计时。</p>',
+  '收好',null,null,'ticket')
+}
+function playGuide(){
+ menu(false);
+ modal('玩法说明','<b>用四条线索，找出四位密码。</b><br>数字不重复，首位可以是 0。线索说对一个，就只有一个对。'+
+  '<div class="lesson"><div><span class="digits"></span>没有一个数字正确</div><div><span class="digits"></span>只有一个数字对，位置也对</div>'+
+  '<output aria-live="polite">试着点第一行的数字，把它们划掉。</output></div>'+
+  '<p class="guide-tips"><b>填密码</b>点格子换位置。答错后等 5 秒才能再验证，这时仍能划线、改答案。</p>'+
+  '<p class="guide-tips"><b>找提示</b>第一步免费，看完整答案最多一星。点星星或计时器查看奖励。</p>'+
+  '<p class="guide-tips"><b>走地图</b>答对解锁下一题，过关可重玩。锁住的关卡可预览，点指南针回到当前题。</p>',
+  '知道了',null,null,'guide');
+ const marked=new Set(),lesson=$('.lesson');
+ const update=n=>{
+  if(marked.has(n))marked.delete(n);else marked.add(n);
+  const done=marked.size===4&&!marked.has('5');
+  for(const b of lesson.querySelectorAll('button')){
+   const off=marked.has(b.textContent);
+   b.classList.toggle('marked',off);b.setAttribute('aria-pressed',String(off));
+   b.classList.toggle('deduced',done&&b.textContent==='5')
+  }
+  lesson.querySelector('output').textContent=marked.has('5')?'第一行没有 5，再点一下 5 恢复它。':done?'只剩 5，密码的第二位就是 5！':marked.size?'同一个数字会一起划掉，再点可恢复。':'试着点第一行的数字，把它们划掉。'
+ };
+ lesson.querySelectorAll('.digits').forEach((el,i)=>{
+  for(const n of (i?'2586':'2386'))button(el,'',n,()=>update(n)).setAttribute('aria-pressed','false')
+ })
+}
 function gameSettings(){
  menu(false);interrupt();
  modal('游戏设置',
@@ -1997,15 +2389,16 @@ function gameSettings(){
   '<details id="reset-options"><summary>重置闯关进度</summary>'+
   '<p>以下操作会清空单人进度，不影响对战记录。</p>'+
   '<div><button id="restart-route">'+icon('restart-icon')+'从头开始</button><button id="renew">'+icon('swap')+'重新出题</button></div></details>',
-  '完成');
+  '完成',null,null,'gear');
  const choices=$('#levels'),audio=$('#sound-setting');
  function updateDifficulty(){
   const m=modes[state.mode];
   for(const b of choices.querySelectorAll('button'))b.setAttribute('aria-pressed',String(b.dataset.mode===state.mode));
-  $('#mode-info').textContent=m.detail+'。三星 '+timeText(m.fast)+' 内，二星 '+timeText(m.limit)+' 内。仅对新开的题生效。'
+  if(paperPanels)$('#mode-info').innerHTML='<strong>'+m.detail+'</strong><br>三星 '+timeText(m.fast)+' 内 · 二星 '+timeText(m.limit)+' 内<br>仅对新开的题生效';
+  else $('#mode-info').textContent=m.detail+'。三星 '+timeText(m.fast)+' 内，二星 '+timeText(m.limit)+' 内。仅对新开的题生效。'
  }
  for(const [value,m] of Object.entries(modes)){
-  button(choices,'',m.label,()=>{state.mode=value;save();updateDifficulty()}).dataset.mode=value
+  button(choices,'',(paperPanels?trailArt(value):'')+m.label,()=>{state.mode=value;save();updateDifficulty()}).dataset.mode=value
  }
  function updateSound(){
   audio.setAttribute('aria-checked',String(state.sound));
@@ -2021,11 +2414,12 @@ $('#settings').onclick=gameSettings;
 function scorebook(){
  const mode=modes[$('#game').hidden?state.mode:level.mode];
  const scores=[[3,mode.fast+' 秒内'],[2,(mode.fast+1)+'–'+mode.limit+' 秒'],[1,(mode.limit+1)+' 秒起或看答案']];
+ if(paperPanels)return ticket(mode,scores);
  modal(mode.label+' · 星星与积分','<p class="summary">已解 '+state.count+' 题 · '+state.stars+' 颗星 · '+state.points+' 积分</p>'+scores.map(([n,t])=>'<div class="history"><span class="rating">'+starRow(n)+'</span>'+t+'<strong>+'+n*economy.unit+' 分</strong></div>').join('')+
  '<p>初始 60 分，每题只奖励一次。离开题目或打开弹窗时暂停计时。</p><p>提示依次免费、5 分、10 分。再花 15 分看答案，限一星。重看免费。</p>','知道了')
 }
 $('#badge').onclick=$('#clock').onclick=scorebook;
-$('#rules').onclick=()=>modal('怎么玩？','<p>答对当前题才能解锁下一题。带锁的题可以提前看到，已通关的题可以重玩。点指南针会滑回当前题。</p><p>用四条线索推理四位不重复的数字，首位可以是 0。每条线索的数量都恰好成立。</p><p>点线索数字可划掉或恢复所有相同数字，点密码格可修改，回车验证。答错后等 5 秒才能再次提交，期间可以看题、标记和改答案。</p><p>点「提示」先看免费思路。只看步骤也能拿三星，完整答案需要另外确认。点地图上的星星或答题时钟可查看积分规则。</p>','知道了');
+$('#rules').onclick=()=>paperPanels?playGuide():modal('怎么玩？','<p>答对当前题才能解锁下一题。带锁的题可以提前看到，已通关的题可以重玩。点指南针会滑回当前题。</p><p>用四条线索推理四位不重复的数字，首位可以是 0。每条线索的数量都恰好成立。</p><p>点线索数字可划掉或恢复所有相同数字，点密码格可修改，回车验证。答错后等 5 秒才能再次提交，期间可以看题、标记和改答案。</p><p>点「提示」先看免费思路。只看步骤也能拿三星，完整答案需要另外确认。点地图上的星星或答题时钟可查看积分规则。</p>','知道了');
 function solution(){
  modal('第 '+current+' 题 · 解析','<div class="answer">'+task.answer+'</div>'+task.proof.map(p=>'<p>'+p+'</p>').join(''),level.done?'返回题目':'继续答题')
 }
@@ -2083,13 +2477,72 @@ const referee=document.documentElement.hasAttribute('data-referee');
 const roomOptions={difficulty:state.mode||'normal',capacity:2};
 const roomModeName=(mode,n)=>mode==='best'&&n>2?'先赢两局':duelModes[mode][0];
 let chosenDuel='knockout',duelTimer,requestGeneration=0;
+// Stationery is the default. Keep the same room state, profile and replay controls.
+const paperPanels=pageURL.searchParams.get('panels')!=='0';
+if(paperPanels){
+ document.body.classList.add('stationery');
+ // Decorative luggage tags live inside the map buttons. Keep the original in-game icons.
+ for(const [id,kind,paper,edge] of [['settings','gear','#ffeb9b','#ed9e48'],['rules','guide','#c2eaf8','#669bc3']]){
+  const tag='M12 4Q4 4 4 12L3 49Q3 57 12 57L161 58Q166 58 169 55L190 36Q195 31 190 26L169 7Q166 4 161 4Z';
+  const art='<g stroke-width="2.2"><path d="'+tag+'" transform="translate(1 4)" fill="'+edge+'"/>'+
+   '<path d="'+tag+'" fill="'+paper+'"/><path d="M10 23V13q0-3 4-3h54" stroke="#fffbed" stroke-width="3"/>'+
+   '<path d="M14 51h142M153 7v48" stroke="#684432" opacity=".48" stroke-dasharray="3 4" stroke-width="1.2"/>'+
+   '<circle cx="170" cy="31" r="7" fill="#ffbc57"/><circle cx="170" cy="31" r="3" fill="#493338" stroke="none"/>'+
+   '<path d="m166 28 1-1" stroke="#fffbe3" stroke-width="2.6"/></g>';
+  $('#'+id).insertAdjacentHTML('beforeend',sketch('198 66',art,'slip')+'<span class="slip-icon">'+noteArt(kind)+'</span>')
+ }
+}
+function sketch(box,art,cls='',fit='xMidYMid meet'){
+ return '<svg aria-hidden="true" class="'+cls+'" preserveAspectRatio="'+fit+'" viewBox="0 0 '+box+'">'+art+'</svg>'
+}
+function paperModePicture(value){
+ const props={
+  knockout:'<path fill="#ffdc62" d="m18 37-9-15 19 4-2-16 13 8L49 3l6 16 21-7-8 17 20 3-15 11 9 13-22-4-22 10-14-9-17 2 13-10L5 38Z"/>'+
+   '<g transform="rotate(-10 47 33)"><path d="M34 33V24a13 13 0 0 1 26 0v9" stroke-width="10"/><path d="M34 33V24a13 13 0 0 1 26 0v9" stroke="#b1d6e3" stroke-width="5"/><path d="M34 25q-1-10 9-13" stroke="#fff" stroke-width="2"/>'+
+   '<rect x="26" y="27" width="42" height="32" rx="7" fill="#ce4737"/><rect x="26" y="27" width="42" height="28" rx="7" fill="#ff7961"/><path d="M31 38q-1-7 6-7h4" stroke="#ffddd0" stroke-width="3"/><path fill="#32334a" d="M45 44a5 5 0 1 1 5 0l1 6h-7Z"/></g>',
+  best:'<path d="M32 56Q14 51 12 31m50 25q18-5 20-25" stroke="#237261"/>'+
+   '<g fill="#68bea0"><path d="M17 44Q3 37 5 32q9 0 12 12Zm6 7Q9 52 8 45q9-2 15 6Zm53-7q14-7 12-12-9 0-12 12Zm-6 7q14 1 15-6-9-2-15 6Z"/></g>'+
+   '<path d="M31 17H18q1 20 18 20m27-20h13q-1 20-18 20" stroke-width="7"/><path d="M31 17H18q1 20 18 20m27-20h13q-1 20-18 20" stroke="#ffb732" stroke-width="3"/>'+
+   '<path fill="#ffc338" d="M28 12h38Q65 39 51 42v8l8 3H35l8-3v-8Q29 39 28 12Z"/><path fill="#ffe373" d="M28 12h31q-1 23-15 28-16-4-16-28Z" stroke="none"/><rect x="26" y="9" width="42" height="6" rx="3" fill="#ffdf55"/><path d="M34 20q0 6 3 11" stroke="#fff" stroke-width="3"/>'+
+   '<path d="m47 18 3 6 7 1-5 5 1 6-6-3-6 3 1-6-5-5 7-1Z" fill="#f57848" stroke-width="1.6"/><path d="M33 52h28l3 8H30Z" fill="#995639"/><path d="M41 56h12" stroke="#ffe7a8"/><path d="m11 12 6 4m62-6-4 4M47 1v3" stroke="#d85732" stroke-width="3"/>',
+  race:'<path d="M8 29h19M3 39h22M14 49h15" stroke="#4784ab" stroke-width="3"/><g transform="rotate(13 53 35)">'+
+   '<path d="M53 15V4m-5 0h10m12 15 4-6m-3-2 6 4" stroke-width="5"/><path d="M48 4h10" stroke="#ffa88d" stroke-width="2"/>'+
+   '<circle cx="53" cy="36" r="25" fill="#56c5a6"/><circle cx="53" cy="35" r="20" fill="#fffdf0"/><path d="M53 15a20 20 0 0 1 18 28L53 35Z" fill="#ffd260" stroke="none"/><path d="M53 18v3m17 14h-3M53 49v3M36 35h3"/><path d="m47 40 18-16" stroke-width="3" stroke="#e55032"/><circle cx="53" cy="35" r="3" fill="#ff7655"/></g><path d="m21 14 2 5 5 1-5 2-2 5-2-5-5-2 5-1Z" fill="#ffd153" stroke-width="1.5"/>'
+ };
+ return sketch('94 66',props[value],'mode-picture')+sketch('118 108','<path pathLength="1" d="M87 10C55-4 7 8 4 51C0 91 12 103 57 104C102 105 117 90 114 52C111 9 73-4 33 13"/>','pencil-ring','none')
+}
+function mailStamp(){
+ return sketch('122 88','<g transform="rotate(8 83 42)"><path d="M56 8h55v70H56Z" fill="#fff9e5" stroke="#fffcf0" stroke-width="7" stroke-dasharray="2 5" stroke-linecap="butt"/>'+
+  '<path d="M56 8h55v70H56Z" fill="#87c7ed" stroke="#335978" stroke-width="1.3"/><circle cx="94" cy="24" r="9" fill="#ffe477" stroke="none"/>'+
+  '<path d="M57 30q4-2 6-1 6-11 14 0l6 3H57m53 5q-4 1-7-1-7 1-9 5h16" fill="white" stroke="none"/>'+
+  '<path d="m60 38 45-19-12 31-11-10-8 7-2-7Z" fill="#fffceb"/><path d="m72 40 33-21-23 21-8 7Z" fill="#ec785e"/><path d="m56 52h55v26H56Z" fill="#245888" stroke="none"/>'+
+  '<text x="83" y="70" fill="#fffbe8" stroke="none" text-anchor="middle" font-size="15" font-weight="800">战绩</text></g>'+
+  '<g stroke="#244864" opacity=".64" stroke-width="1.7"><path d="M4 42q13-7 29-1t30-1m-59 8q13-7 29-1t30-1m-59 8q13-7 29-1t30-1"/><circle cx="42" cy="47" r="21"/><path d="M28 37q14-15 28 0M31 60q11 8 22 0"/></g>')
+}
+function catSketch(){
+ return sketch('210 120','<ellipse cx="101" cy="105" rx="86" ry="6" fill="#85794a" opacity=".15" stroke="none"/>'+
+ '<path d="m56 86 111-4v20L55 105q-13-10 1-19Z" fill="#7abca6"/><path d="m65 89 100-3v12l-99 4q-6-6-1-13Z" fill="#fff8d6"/><path d="m74 96 74-3m-54 5 66-3" stroke="#c6a05d" stroke-width="1"/>'+
+ '<path d="m129 92 1 19 6-5 5 4-1-18" fill="#ec6d4d"/><g transform="rotate(4 105 76)"><rect x="35" y="68" width="119" height="18" rx="4" fill="#ed9c47"/><path d="M39 71h99v11H39q-4-6 0-11Z" fill="#fffbe5"/><path d="M49 76h76m-66 3h50" stroke="#d8aa65" stroke-width="1"/></g>'+
+ '<path d="M76 60c16-30 65-40 80-11q14 25-16 26L77 71Z" fill="#ffb15e"/><path d="m116 35 3 11m8-12 2 10m8-7 1 6" stroke-width="5" stroke="#be602e"/>'+
+ '<path d="M152 54c12 0 32 14 30 32q-3 14-15 9c-6-4 1-7-3-14q-3-5-19-8" fill="#ffb15e"/><path d="m169 62-6 8m12-1-6 6m10 1-6 4" stroke="#be602e" stroke-width="4"/>'+
+ '<path d="m47 49 1-26 18 13q11-3 19 1l18-13-1 27q10 26-30 25-37 0-25-27Z" fill="#ffb15e"/><path d="m52 39 1-9 8 7m29 1 9-8-1 11" fill="#ed815b" stroke="none"/>'+
+ '<path d="m69 36 1 6m7-7v9m7-8-1 6" stroke-width="3.5" stroke="#b4572d"/><path d="M54 69q14 7 21-9 13 17 23 7-6 9-24 8Z" fill="#fff4d6" stroke="none"/>'+
+ '<path d="M56 54q5 6 11 1m17 0q5 6 11-1M72 60l3 2 3-2m-3 2q-3 5-7 2m7-2q3 5 7 2M34 55l13 3m-15 6 14-1m55-5 12-3m-12 8 15 1"/>'+
+ '<path d="M51 69q-12-1-10 8c2 8 22 4 20-2m39-4c-9 1-7 13 5 11q11 0 7-9" fill="#ffdfac"/><path d="M47 80v-4m5 4v-4m50 5v-4m5 4v-4" stroke-width="1.3"/>'+
+ '<g class="cat-nap" stroke="#365f77" stroke-width="2.4"><path d="m107 22 8-2-5 10 9-2m6-17 11-2-8 14 12-2"/></g>'+
+ '<path d="m25 38 2 6 6 2-6 2-2 6-2-6-6-2 6-2Zm148-11 3 8 7 2-7 3-3 7-2-7-8-3 8-2Z" fill="#fbd04d" stroke-width="1.6"/>','cat-sketch')
+}
 function arenaNote(s){$('#arena-state').textContent=s}
-function panel(title,body,primary,action,secondary,other){
+function panel(title,body,primary,action,secondary,other,design){
+ if(paperPanels&&design)arena.dataset.paper=design;else delete arena.dataset.paper;
  $('#profile-entry').hidden=true;$('#switch-mode').hidden=true;
  $('#arena-title').textContent=title;arenaBody.innerHTML=body;arenaFoot.replaceChildren();arenaNote('');
  if(secondary)button(arenaFoot,'sub',secondary,other);
  const main=primary?button(arenaFoot,'action',primary,action):null;
+ const heading=$('#arena-title');
+ if(arena.dataset.paper)heading.tabIndex=-1;else heading.removeAttribute('tabindex');
  if(!arena.open)arena.showModal();
+ if(arena.dataset.paper)heading.focus({preventScroll:true});
  arena.scrollTop=0;
  return main
 }
@@ -2097,7 +2550,8 @@ function modeChoices(capacity,selected,selectMode){
  const choices=$('.duel-options');
  for(const [value,[,detail,pic]] of Object.entries(duelModes)){
   const name=roomModeName(value,capacity);
-  const option=button(choices,'duel-choice',icon(pic)+'<span><b>'+name+'</b><small>'+detail+'</small></span>',()=>{
+  const artwork=arena.dataset.paper==='letter';
+  const option=button(choices,'duel-choice',artwork?paperModePicture(value)+'<b>'+name+'</b>':icon(pic)+'<span><b>'+name+'</b><small>'+detail+'</small></span>',()=>{
    for(const b of choices.children)b.setAttribute('aria-pressed',String(b===option));
    selectMode(value)
   },name);
@@ -2115,11 +2569,11 @@ $('#switch-mode').onclick=()=>{
  if(!d||d.exited||d.data.seat!==1||!['lobby','over'].includes(d.phase))return;
  const {capacity,difficulty,mode}=d.data;
  const draft=d.modePicker={mode,pending:false};
- const apply=panel('换模式','<div class="duel-options"></div><p class="room-meta">'+modes[difficulty].label+' · '+capacity+' 人 · 保留房号和座位</p>'+
-  '<p>切换后从零开始计分，所有人都要重新准备。</p>','确认切换',async()=>{
+ const apply=panel('换模式','<div class="duel-options"></div>'+(paperPanels?'<div class="reply"><p class="mail-rule" aria-live="polite">'+duelModes[mode][1]+'</p></div>':'')+'<p class="room-meta">'+modes[difficulty].label+' · '+capacity+' 人 · 保留房号和座位</p>'+
+  '<p class="mail-instructions">切换后从零开始计分，所有人都要重新准备。</p>','确认切换',async()=>{
    if(draft.pending||draft.mode===mode||d.modePicker!==draft||d!==duel)return;
    draft.pending=true;
-   const controls=arena.querySelectorAll('button:not(#switch-mode)');
+   const controls=arena.querySelectorAll('button:not([hidden])');
    for(const b of controls)b.disabled=true;
    arenaNote('正在切换…');
    await duelAction('changeMode',{mode:draft.mode});
@@ -2127,10 +2581,13 @@ $('#switch-mode').onclick=()=>{
     draft.pending=false;
     for(const b of controls)b.disabled=false
    }
-  },'取消',cancelModeChoice);
+  },'取消',cancelModeChoice,'letter');
  apply.disabled=true;
- modeChoices(capacity,mode,value=>{draft.mode=value;apply.disabled=value===mode});
- $('.duel-choice[aria-pressed=true]').focus()
+ modeChoices(capacity,mode,value=>{
+  draft.mode=value;apply.disabled=value===mode;
+  if(paperPanels)$('.mail-rule').textContent=duelModes[value][1]
+ });
+ if(!paperPanels)$('.duel-choice[aria-pressed=true]').focus()
 };
 function duelHome(){
  menu(false);interrupt();
@@ -2140,10 +2597,23 @@ function duelHome(){
     location.protocol==='file:'?'本机试玩':'知道了',()=>{if(location.protocol==='file:')location.href='http://127.0.0.1:8766/index.html?duel=1';else closeArena()});
   return
  }
- panel('好友对战','<div class="duel-options"></div><div class="room-settings"></div><p>人齐且全员准备后开题。只展示填格进度，对战不影响闯关存档。</p>',
- '创建房间',()=>connectDuel('create',{mode:chosenDuel,...roomOptions}),'加入房间',()=>joinPanel());
- $('#profile-entry').hidden=false;
- modeChoices(roomOptions.capacity,chosenDuel,value=>{chosenDuel=value});
+ panel(paperPanels?'好友挑战书':'好友对战','<div class="duel-options"></div>'+
+  (paperPanels?'<p class="mail-rule" aria-live="polite"></p>':'')+
+  '<div class="room-settings"></div>'+(paperPanels?'<p class="mail-note">全员准备开局 · 只看进度 · 不影响闯关</p>':'<p>人齐且全员准备后开题。只展示填格进度，对战不影响闯关存档。</p>'),
+ '创建房间',()=>connectDuel('create',{mode:chosenDuel,...roomOptions}),'加入房间',()=>joinPanel(),'letter');
+ const profile=$('#profile-entry');
+ profile.hidden=false;
+ if(paperPanels){
+  profile.setAttribute('aria-label','个人面板 · 我的战绩');
+  profile.innerHTML=mailStamp();
+  arenaFoot.querySelector('.action').insertAdjacentHTML('beforeend',sketch('28 24','<path d="M2 12 26 2l-7 20-6-7-5 4v-5Z"/><path d="M8 14 26 2 13 15"/>'));
+ }
+ const choose=value=>{
+  chosenDuel=value;
+  if(paperPanels)$('.mail-rule').textContent=duelModes[value][1]
+ };
+ modeChoices(roomOptions.capacity,chosenDuel,choose);
+ choose(chosenDuel);
  const refreshTitle=()=>{
   const best=$('.duel-options').children[1],title=roomModeName('best',roomOptions.capacity);
   best.querySelector('b').textContent=title;best.setAttribute('aria-label',title)
@@ -2164,12 +2634,12 @@ function duelHome(){
  refreshTitle()
 }
 function joinPanel(id=''){
- panel('加入好友房间','<label for="duel-number">好友发来的 6 位房间号</label><input id="duel-number" class="transfer-text" inputmode="numeric" maxlength="6" placeholder="输入房间号" autocomplete="off"><p>加入后，全员点准备才会开始。</p>',
+ panel('加入好友房间',(paperPanels?'<div class="reply">'+replyArt():'')+'<label for="duel-number">好友发来的 6 位房间号</label><input id="duel-number" class="transfer-text" inputmode="numeric" maxlength="6" placeholder="输入房间号" autocomplete="off"><p>加入后，全员点准备才会开始。</p>'+(paperPanels?'</div>':''),
  '加入房间',()=>{
   const room=$('#duel-number').value.trim();
   if(!/^\d{6}$/.test(room)){arenaNote('请输入 6 位房间号');return}
   connectDuel('join',{room})
- },'返回',duelHome);
+ },'返回',duelHome,'letter');
  const field=$('#duel-number');field.value=id;
  field.onkeydown=e=>{if(e.key==='Enter')$('#arena .action').click()};
  if(!id)field.focus()
@@ -2439,17 +2909,26 @@ function profilePanel(page=0){
  const count=items.length,wins=items.filter(m=>m.seat===m.winnerSeat).length;
  const pages=Math.ceil(count/5);
  page=Math.max(0,Math.min(page,pages-1));
- panel('个人面板','<div class="player-card"><div class="player-id"><button class="badge-choice" id="avatar" aria-label="更换头像">'+icon(player.badge)+'</button>'+
+ panel(paperPanels?'侦探手册':'个人面板','<div class="player-card"><div class="player-id"><button class="badge-choice" id="avatar" aria-label="更换头像">'+icon(player.badge)+'</button>'+
   '<strong id="player-label"></strong><button id="edit-player" class="review-open">编辑资料</button></div>'+
-  '<div class="player-stats"><span><b>'+count+'</b>对战场次</span><span><b>'+wins+'</b>胜场</span><span><b>'+(count?Math.round(wins/count*100)+'%':'—')+'</b>胜率</span></div></div>'+
+  '<div class="player-stats"><span><b>'+count+'</b>'+(paperPanels?'场次':'对战场次')+'</span><span><b>'+wins+'</b>胜场</span><span><b>'+(count?Math.round(wins/count*100)+'%':'—')+'</b>胜率</span></div></div>'+
   '<div class="record-heading"><strong>对战记录</strong></div><div id="records"></div>'+
   '<p class="profile-note">仅保存在此浏览器 · 统计最近 '+historyLimit+' 场完整对战</p>',
-  '去对战',duelHome,'返回地图',closeArena);
+  '去对战',duelHome,paperPanels?null:'返回地图',closeArena,'book');
+ if(paperPanels){
+  $('#arena-title').insertAdjacentHTML('afterbegin',sketch('52 48','<g transform="rotate(-8 22 22)"><path d="M24 26 8 43" stroke="#2d3530" stroke-width="10"/><path d="M24 26 8 43" stroke="#bd7346" stroke-width="5"/><circle cx="31" cy="18" r="15" fill="#f4c151" stroke-width="2.6"/><circle cx="31" cy="18" r="11" fill="#a5deda"/><path d="M24 18q0-6 6-7" stroke="#fff" stroke-width="3"/><path d="m8 8 2 5 5 2-5 1-2 6-2-6-5-1 5-2Z" fill="#ffd85e"/></g>'));
+  $('#avatar').insertAdjacentHTML('beforeend',sketch('52 52','<circle cx="26" cy="26" r="23" stroke-width="2.5"/><circle cx="26" cy="26" r="19" stroke-width="1.3" stroke-dasharray="2 2"/><g fill="currentColor" stroke="none"><ellipse cx="16" cy="23" rx="3" ry="4"/><ellipse cx="23" cy="17" rx="3" ry="4"/><ellipse cx="31" cy="17" rx="3" ry="4"/><ellipse cx="37" cy="23" rx="3" ry="4"/><path d="M17 31q9-16 18 0 3 8-8 5-13 4-10-5Z"/></g>','seal'));
+  const nameLine=document.createElement('div'),edit=$('#edit-player');
+  nameLine.className='name-line';
+  $('.player-id').append(nameLine);nameLine.append($('#player-label'),edit);
+  edit.setAttribute('aria-label','编辑资料');edit.title='编辑资料';edit.innerHTML=icon('pencil');
+  arenaFoot.querySelector('.action').insertAdjacentHTML('beforeend',sketch('30 24','<path d="M2 13q13-3 25-1m-8-8 8 8-9 8"/>'))
+ }
  $('#player-label').textContent=player.name;
  $('#avatar').onclick=$('#edit-player').onclick=editPlayer;
  const list=$('#records');
  if(!count){
-  list.innerHTML='<div class="empty-matches">'+icon('duel-cup')+'<p>'+(failed?'无法读取本机记录，请检查浏览器存储权限。':'打完第一场，就能在这里逐题复盘。')+'</p></div>';
+  list.innerHTML='<div class="empty-matches">'+(paperPanels?catSketch():icon('duel-cup'))+'<p>'+(failed?'无法读取本机记录，请检查浏览器存储权限。':paperPanels?'还在等你的第一场对战':'打完第一场，就能在这里逐题复盘。')+'</p></div>';
   button(list.firstChild,'review-open','查看复盘示例',previewReview);return
  }
  button($('.record-heading'),'','清空记录',clearMatches);
@@ -2478,6 +2957,11 @@ function showReview(index,source){
  const title=data.mode==='knockout'?'本题':'第 '+(index+1)+(race?' 题':' 局');
  const heading=data.mode==='knockout'?'一题封杀':roomModeName(data.mode,data.capacity)+' · '+(index+1)+'/'+rows.length;
  $('#review-title').textContent=source.history?(source.example?'复盘示例 · '+(index+1)+'/'+rows.length:heading):title+'复盘';
+ if(paperPanels){
+  review.dataset.paper='file';
+  $('#review-title').insertAdjacentHTML('afterbegin',noteArt('review'));
+  $('#review-title').tabIndex=-1
+ }
  const sheet=clues.map((c,j)=>{
   const digits=[...c.guess].map(n=>'<i>'+n+'</i>').join('');
   return '<div class="clue"><span class="tag">'+(j+1)+'</span><span class="digits">'+digits+'</span><span class="desc">'+explain(c)+'</span></div>'
@@ -2497,6 +2981,7 @@ function showReview(index,source){
  button(foot,'action',source.example?'返回个人面板':source.history?'返回对战记录':'返回结算',()=>review.close());
  if(rows.length>1)button(foot,'sub','下一'+step,()=>showReview(index+1,source)).disabled=index===rows.length-1;
  if(!review.open)review.showModal();
+ if(paperPanels)$('#review-title').focus({preventScroll:true});
  review.scrollTop=0
 }
 function duelResults(data){
@@ -2558,17 +3043,25 @@ function renderDuel(d,data,force=false){
  const ready=()=>{const b=$('#arena .action');if(b)b.disabled=true;duelAction('ready')};
  const vs='<p class="room-meta">'+modes[data.difficulty].label+' · '+data.seats.length+'/'+data.capacity+' 人 · '+data.seats.filter(p=>p.ready).length+' 人已准备</p><div class="room-list">'+Array.from({length:data.capacity},(_,i)=>{
   const p=data.seats.find(p=>p.seat===i+1);
+  if(paperPanels&&data.phase==='lobby'){
+   const label=data.seat===i+1?(i+1)+' 号 · 我':(i+1)+' 号';
+   return '<b class="'+(!p?'empty':p.ready?'ready':'')+'">'+seatArt(i+1,p)+label+'<small>'+(!p?'待加入':p.ready?'已准备':'未准备')+'</small></b>'
+  }
   const who=(i+1)+' 号'+(data.seat===i+1?'（我）':'');
   return '<b class="'+(!p?'empty':p.ready?'ready':'')+'">'+who+' · '+(!p?'待加入':p.ready?'已准备':'未准备')+'</b>'
  }).join('')+'</div>';
  if(data.phase==='lobby'){
   const notice=data.match>1?'<p class="mode-update" role="status">已切换为'+name+'，请重新准备</p>':'';
-  const main=panel(name,notice+'<div class="vs-ticket"><em>房间号</em><strong>'+data.room+'</strong><button class="transfer-link" id="copy-invite">复制邀请链接</button></div>'+
-   '<p>'+rule+'。全员准备后倒数 3 秒开题。答错后 5 秒内可修改，不能提交。</p>'+vs,
-   data.ready?'等待好友…':'我准备好了',ready,'离开房间',closeArena);
+  const roomNumber='<em>房间号</em><strong>'+data.room+'</strong><button class="transfer-link" id="copy-invite">'+
+   (paperPanels?sketch('24 24','<rect x="8" y="7" width="12" height="14" rx="1"/><path d="M15 7V3H4v14h4"/>'):'')+'复制邀请链接</button>';
+  const invitation=paperPanels?'<div class="reply">'+notice+'<div class="vs-ticket">'+replyArt()+roomNumber+'</div>'+
+   vs+'<p class="mail-instructions">'+rule+'。全员准备后倒数 3 秒开题。<br>答错后 5 秒内可修改，不能提交。</p></div>':
+   notice+'<div class="vs-ticket">'+roomNumber+'</div>'+
+   '<p>'+rule+'。全员准备后倒数 3 秒开题。答错后 5 秒内可修改，不能提交。</p>'+vs;
+  const main=panel(name,invitation,data.ready?'等待好友…':'我准备好了',ready,'离开房间',closeArena,'letter');
   main.disabled=data.ready;
   $('#copy-invite').onclick=async()=>{
-   const url=new URL('./index.html?room='+data.room,location.href).href;
+   const url=new URL('./index.html?room='+data.room+(paperPanels?'':'&panels=0'),location.href).href;
    const local=!transferableURL(url);
    try{await navigator.clipboard.writeText(url);arenaNote(local?'已复制本机试玩链接，仅限同一台电脑。':'邀请链接已复制，发给好友即可。')}
    catch{const input=document.createElement('textarea');input.readOnly=true;input.className='transfer-text';input.value=url;arenaBody.append(input);input.focus();input.select();arenaNote('已选中链接，请手动复制')}
@@ -2693,6 +3186,14 @@ if(demo){
 }else showMap();
 if(!demo&&!titlePreview){
  receiveProgress();initDuel();
+ if(paperPanels&&!dialog.open&&!arena.open){
+  switch(pageURL.searchParams.get('view')){
+   case 'ticket':scorebook();break;
+   case 'settings':gameSettings();break;
+   case 'guide':playGuide();break;
+   case 'review':profilePanel();previewReview();break
+  }
+ }
  window.addEventListener('hashchange',receiveProgress)
 }
 if(titlePreview){
