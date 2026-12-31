@@ -1354,7 +1354,7 @@ const chartThemes={
   dark:{
     lines:['#e7fa54','#88d6f7','#ff9987','#c3a3f6','#ffcb7c','#77dec5'],
     add:'#ffb375',reduce:'#81baff',steady:'#acb6c3',grid:'#555960',axis:'#b1b4ad',baseline:'#8c958d',rail:'#638b9a',
-    review:'#9ddcfa',cursor:'#e1e3d8',point:'#1c1d20',extraLightness:70
+    review:'#9ddcfa',cursor:'#ffad57',point:'#1c1d20',extraLightness:70
   }
 };
 function currentChartTheme(){
@@ -1364,7 +1364,7 @@ function currentChartTheme(){
   return {
     lines:[color('--line-a'),color('--line-b'),'#526fab','#a04673','#788423','#8a6848'],
     add:'#d77a32',reduce:'#397ac1',steady:'#64758a',grid:color('--soft')+'5c',axis:color('--soft'),baseline:color('--soft'),
-    rail:color('--field-line'),review:color('--review'),cursor:color('--ink'),
+    rail:color('--field-line'),review:color('--review'),cursor:'#dc650b',
     point:color('--panel'),extraLightness:38
   };
 }
@@ -2266,8 +2266,11 @@ function draw(){
   });
   const [x,y]=points[active];
   if(inspecting){
-    g.save();g.setLineDash([3,3]);g.strokeStyle=chartTheme.cursor;g.lineWidth=1;
-    g.beginPath();g.moveTo(x,top);g.lineTo(x,bottom);g.stroke();g.restore();
+    g.save();g.setLineDash([5,3]);g.strokeStyle=chartTheme.cursor;g.lineWidth=1.5;
+    g.beginPath();
+    g.moveTo(x,top);g.lineTo(x,bottom);
+    g.moveTo(left,y);g.lineTo(right,y);
+    g.stroke();g.restore();
     showChartTip(visible[active],single,x,y,w,h);
   }
   if(inspecting&&holdingPoints[active]){
@@ -2423,7 +2426,7 @@ async function openShare(importOnly=false){
     const snapshot=allRecords.map(({stock,day,cost,shares,note})=>({stock,day,cost,qty:shares,note}));
     const token=await compactToken(snapshot);
     if(request!==generation||!shareDialog.open)return;
-    manualLink.value=shareBase+'?v=20261230-c7'+sharePrefix+token;
+    manualLink.value=shareBase+'?v=20261231-c8'+sharePrefix+token;
     copyButton.disabled=false;
   }catch{
     if(request!==generation)return;
