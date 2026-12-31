@@ -2,9 +2,18 @@
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
-const html = fs.readFileSync(path.join(__dirname, 'index.html'), 'utf8');
+// node verify.cjs checks the classic page; node verify.cjs moon.html checks the skin.
+const file = process.argv[2] || 'index.html';
+const html = fs.readFileSync(path.join(__dirname, file), 'utf8');
 const js = html.split('<script>')[1].split('</script>')[0];
 new Function(js);
+// Old phones reject the whole script on one unknown token. Keep newer syntax and unguarded APIs out.
+for(const [name,pattern] of [['?.',/\?\.(?!\d)/],['??',/\?\?/],['||= &&=',/(\|\||&&)=/],['catch without binding',/catch\s*\{/],
+  ['.at()',/\w\.at\(/],['replaceAll',/\.replaceAll\(/],['Object.hasOwn',/Object\.hasOwn\(/],['structuredClone',/structuredClone\(/],
+  ['private field',/this\.#/],['lookbehind',/\(\?<[=!]/],['color-mix in script',/color-mix/]])assert(!pattern.test(js),'too new for old phones: '+name);
+assert(html.includes('<script id="compat">') && html.indexOf('id="compat"')<html.indexOf('<script>'),'compat layer must load first');
+assert(js.includes('window.gameReady=true'),'startup flag');
+console.log('OK: old-phone syntax guard and compatibility layer order.');
 const ids = [...html.matchAll(/\bid="([^"]+)"/g)].map(m => m[1]);
 assert.equal(ids.length, new Set(ids).size, 'duplicate id');
 const { generate, puzzle } = new Function(
@@ -145,14 +154,14 @@ oldFree.entries[2].done=true;advance(oldFree,oldFree.active);
 assert.equal(oldFree.active,4);
 assert(canOpen(oldFree,3)&&canOpen(oldFree,4)&&!canOpen(oldFree,5));
 assert.equal(upgrade({active:15,entries:{15:{done:false}}}).active,1);
-const {themeFor,themePosition}=new Function(
- js.slice(js.indexOf('const levelsPerTheme='),js.indexOf('function landscape('))+
+const {themeFor,themePosition}=new Function('const scenic={length:6};'+
+ js.slice(js.indexOf('const levelsPerTheme='),js.indexOf('const art='))+
  ';return {themeFor,themePosition}')();
 for(let n=1;n<=360;n++){
-  assert.equal(themeFor(n),Math.floor((n-1)/20)%6);
+  assert.equal(themeFor(n),Math.floor((n-1)/30)%6);
   assert.equal(themeFor(n),Math.floor(themePosition((n-1)/10))%6);
 }
-console.log('OK: sequential access, old save gaps and 20-level landscapes across three cycles.');
+console.log('OK: sequential access, old save gaps and 30-level landscapes across three cycles.');
 
 // Check the synth without browser audio hardware.
 const makeSound = new Function(js.slice(js.indexOf('function makeSound('), js.indexOf('const samples=new Map();'))+';return makeSound')();
@@ -165,6 +174,25 @@ for (const sampleRate of [44100,48000]) {
   }
 }
 console.log('OK: five audio samples at 44.1 and 48 kHz, finite, non-silent, no clipping.');
+
+// Scores are data, so check every bar without playing them.
+const tunes = new Function(js.slice(js.indexOf('function rng('),js.indexOf('function shuffle('))+
+  js.slice(js.indexOf('const toneRate='),js.indexOf('const tones=new Map()'))+';return {makeTone,toneBase,songs,composeStep,pitchOf}')();
+for(const kind of Object.keys(tunes.toneBase)){
+  const data=tunes.makeTone(kind);
+  assert(data.every(v=>Number.isFinite(v)&&Math.abs(v)<1),kind);
+  assert(data.some(v=>Math.abs(v)>.05)&&Math.abs(data[0])<.01&&Math.abs(data[data.length-1])<.02,kind);
+}
+assert.equal(tunes.songs.length,6);
+for(const song of tunes.songs){
+  assert(song.bars.length===16&&song.chords.length===16&&song.left.length===song.steps&&song.bars.every(b=>b.length===song.steps),song.name);
+  const allowed=new Set(song.scale.map(n=>(song.root+n)%12));
+  for(const scene of ['map','question','duel'])for(let i=0;i<song.steps*16*4;i++)for(const e of tunes.composeStep(song,i,scene,3)){
+    assert(e.volume>0&&e.volume<.3&&e.delay>=0&&e.hold>=0&&(e.tone==='piano'||e.tone in tunes.toneBase));
+    if(e.tone==='piano'||tunes.toneBase[e.tone])assert(allowed.has(e.midi%12)&&e.midi>=30&&e.midi<=100,song.name+' '+e.tone+' '+e.midi);
+  }
+}
+console.log('OK: six scores, bar lengths, keys, ranges and synthesised instruments.');
 
 // Progress is a self-contained snapshot, including old nonconsecutive routes.
 const {encodeProgress,decodeProgress,transferableURL,checksum}=new Function(
@@ -282,7 +310,7 @@ console.log('OK: cross-device links, codes, old routes, drafts, 500 levels, bad 
  for(let i=1;i<=3;i++){
   const markup=mapStars(7,i);
   assert.equal(markup.match(/class="map-star"/g).length,i);
-  assert.equal(markup.match(/class="star-flash"/g).length,i);
+  if(file==='index.html')assert.equal(markup.match(/class="star-flash"/g).length,i);
   assert.doesNotMatch(markup,/NaN|undefined/);
  }
  console.log('OK: distinct map medals, star counts and glints.');
@@ -291,7 +319,7 @@ console.log('OK: cross-device links, codes, old routes, drafts, 500 levels, bad 
  let now=1000,settled=0;
  const item={entry:['1','2','3',''],done:false,mode:'normal'};
  const {submit,retryDelay}=new Function('level','Date','settle',`
-  const task={answer:'0185',clues:[]},duel=null,state={},draw=()=>{},error=()=>{},stopClock=()=>{},advance=()=>{},celebrate=()=>{},current=1;
+  const task={answer:'0185',clues:[]},duel=null,state={},draw=()=>{},error=()=>{},stopClock=()=>{},advance=()=>{},celebrateSoon=()=>{},buddyMiss=()=>{},solving=0,current=1;
   let pos=0;
   ${js.slice(js.indexOf('function retryDelay()'),js.indexOf('function updateSubmit()'))}
   ${js.slice(js.indexOf('function submit()'),js.indexOf('// The game has already saved'))}
@@ -304,4 +332,14 @@ console.log('OK: cross-device links, codes, old routes, drafts, 500 levels, bad 
  assert.equal(settled,0);assert.equal(retryDelay(),1);
  now++;submit();assert.equal(settled,1);
  console.log('OK: incomplete entries, wrong answers, edits, restart and exact 5-second submit boundary.');
+}
+if(fs.existsSync(path.join(__dirname,'moon.html'))){
+ // The skin is generated from index.html. Rules, puzzles, saves and duels must stay identical.
+ const read=name=>fs.readFileSync(path.join(__dirname,name),'utf8').split('<script>')[1];
+ const [classic,skin]=['index.html','moon.html'].map(read);
+ for(const [from,to] of [['const families','const key='],['const key=','const viewport='],['function encodeProgress(','function transferableURL('],['function submit()','// The game has already saved']]){
+  const cut=text=>{const i=text.indexOf(from),j=text.indexOf(to,i);assert(i>=0&&j>i,from);return text.slice(i,j)};
+  assert.equal(cut(skin),cut(classic),'moon.html is out of date, run: python3 art-source/apply.py ('+from+')')
+ }
+ console.log('OK: moonlit skin shares the same puzzles, saves and scoring.');
 }

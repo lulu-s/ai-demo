@@ -5,6 +5,8 @@ const fs = require('node:fs');
 const path = require('node:path');
 const { randomInt, randomBytes } = require('node:crypto');
 const html = fs.readFileSync(path.join(__dirname,'index.html'),'utf8');
+// The moonlit skin is optional; the classic page works without it.
+const moonPath = path.join(__dirname,'moon.html'), moon = fs.existsSync(moonPath) ? fs.readFileSync(moonPath,'utf8') : '';
 const templates = [...html.matchAll(/\['(\d{4})','(\d{4}(?: \d{4}){3})',/g)];
 if (templates.length !== 10) throw Error('Check the puzzle templates in index.html');
 const pools={easy:'0128',normal:'0123456789',hard:'345679'};
@@ -196,14 +198,16 @@ function createDuelServer({countdown=3000}={}){
     for(const [ip,rate] of rates)if(now-rate.since>60000)rates.delete(ip);
   },10000);
   gc.unref();
-  const page=Buffer.from(html.replace('<html lang="zh-CN">','<html lang="zh-CN" data-referee>'));
+  const referee=text=>Buffer.from(text.replace('<html lang="zh-CN">','<html lang="zh-CN" data-referee>'));
+  const pages={'/':referee(html),'/index.html':referee(html)};
+  if(moon)pages['/moon.html']=referee(moon);
   const server=http.createServer(async(req,res)=>{
     res.setHeader('X-Content-Type-Options','nosniff');
     res.setHeader('Referrer-Policy','no-referrer');
     const url=req.url.split('?')[0];
-    if((url==='/'||url==='/index.html')&&['GET','HEAD'].includes(req.method)){
+    if(Object.prototype.hasOwnProperty.call(pages,url)&&['GET','HEAD'].includes(req.method)){
       res.writeHead(200,{'Content-Type':'text/html; charset=utf-8','Cache-Control':'no-cache'});
-      return res.end(req.method==='GET'?page:undefined);
+      return res.end(req.method==='GET'?pages[url]:undefined);
     }
     if(req.method!=='POST'||url!=='/duel')return send(res,{error:'找不到页面'},404);
     try{

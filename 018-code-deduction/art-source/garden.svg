@@ -1,0 +1,11 @@
+<svg viewBox="0 0 400 159" aria-hidden="true" style="stroke:none">
+<g class="treasure"><g transform="translate(6 12)">
+<ellipse cx="60" cy="124" rx="56" ry="10" fill="#123f3c" opacity=".28"/><circle cx="60" cy="62" r="60" fill="url(#g-halo)"/>
+<path d="M17 74 11 48Q9 28 30 26l58-2q18 0 20 18l-3 30Z" fill="url(#g-wood)"/><path d="M23 73 18 50q0-14 14-15l54-1q13 0 14 13l-3 25Z" fill="#53324f"/><path d="M17 74 11 48Q9 28 30 26l58-2q18 0 20 18l-3 30h-7l2-28q-1-12-14-12l-54 1q-14 1-14 15l5 24Z" fill="url(#g-gold)"/>
+<g fill="url(#g-gold)"><circle cx="30" cy="70" r="9"/><circle cx="46" cy="64" r="10"/><circle cx="90" cy="69" r="9"/><circle cx="76" cy="63" r="11"/><circle cx="62" cy="70" r="10"/></g>
+<path d="m44 72 6-14 12-5 12 5 5 14-17 9Z" fill="url(#g-mint)"/><path d="m50 58 12 6 12-6m-12 6v16" stroke="#fff" stroke-width="1.200" opacity=".75" fill="none"/><circle cx="35" cy="61" r="5" fill="url(#g-rose)"/><circle cx="88" cy="59" r="4.500" fill="url(#g-violet)"/>
+<path d="M12 74h96q3 0 3 4l-4 36q-1 8-9 8H22q-8 0-9-8L9 78q0-4 3-4Z" fill="url(#g-wood)"/><path d="M12 92h96M14 107h92" stroke="#5d3843" stroke-width="1.400" opacity=".4"/><path d="M11 74h98q4 0 3 5l-.6 5H9.600L9 79q-1-5 2-5Z" fill="url(#g-gold)"/>
+<path d="M20 84h10l2 38h-9Zm70 0h10l-3 38h-9Z" fill="url(#g-gold)"/><path d="M48 80h24v15q0 10-12 13-12-3-12-13Z" fill="url(#g-gold)"/><path d="M57.500 94a3.600 3.600 0 1 1 5 0l1 6h-7Z" fill="#6a3f4c"/><path d="M52 83h15" stroke="#fffbe0" stroke-width="1.600"/>
+<use href="#star" x="8" y="6" width="20" height="20"/><use href="#star" x="102" y="34" width="18" height="18"/><use href="#star" x="0" y="58" width="15" height="15"/>
+</g></g><use href="#flower" x="8" y="130" width="18" height="18"/><use href="#flower" x="120" y="136" width="13" height="13"/></svg>
+<svg class="gold-key" viewBox="0 0 400 159" aria-hidden="true" style="stroke:none"><g transform="translate(6 12)"><g transform="translate(66 22) rotate(-28)"><circle cx="0" cy="0" r="26" fill="url(#g-halo)" opacity=".7"/><path fill-rule="evenodd" d="M12-4h34v11h-6V4h-6v5h-6V4H12a14 14 0 1 1 0-8ZM-1-6.500a6.500 6.500 0 1 0 0 13 6.500 6.500 0 0 0 0-13Z" fill="url(#g-gold)"/><path d="M-10-6q3-5 9-5.500M14-1.500h28" stroke="#fffdf0" stroke-width="1.500" fill="none"/></g></g></svg>
